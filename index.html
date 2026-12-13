@@ -832,7 +832,7 @@ const MAT = {
   darkWood:  new THREE.MeshStandardMaterial({ color: 0x5c3d26, roughness: 0.46, envMapIntensity: 0.6 }),
   oak:       new THREE.MeshStandardMaterial({ color: 0xccc2b1, roughness: 0.50, envMapIntensity: 0.35 }),
   cream:     new THREE.MeshStandardMaterial({ color: 0xd7d0c3, roughness: 0.42, envMapIntensity: 0.4 }),
-  charcoal:  new THREE.MeshStandardMaterial({ color: 0x32353a, roughness: 0.55, metalness: 0.02, envMapIntensity: 0.25 }),
+  charcoal:  new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.48, metalness: 0.02, envMapIntensity: 0.35 }),
   book1:     new THREE.MeshStandardMaterial({ color: 0x9c6a4e, roughness: 0.85 }),
   book2:     new THREE.MeshStandardMaterial({ color: 0x6f7f79, roughness: 0.85 }),
   book3:     new THREE.MeshStandardMaterial({ color: 0xd6cbb5, roughness: 0.85 }),
@@ -1119,9 +1119,12 @@ function diningChair(parent, x, z, ry) {
   c.position.set(x, 0, z); c.rotation.y = ry || 0;
   parent.add(c);
   const L = MAT.charcoal;
-  box(c, 0.46, 0.075, 0.45, L, 0, 0.45, 0, { r: 0.03 });
-  const b = box(c, 0.455, 0.44, 0.062, L, 0, 0.685, -0.20, { r: 0.03 });
-  b.rotation.x = -0.07;
+  box(c, 0.46, 0.085, 0.45, L, 0, 0.445, 0, { r: 0.035 });
+  const seatPad = box(c, 0.42, 0.045, 0.40, colorMat('#4a4d52', { roughness: 0.6 }), 0, 0.485, 0.01, { r: 0.02 });
+  seatPad.rotation.x = -0.02;
+  const b = box(c, 0.455, 0.42, 0.055, L, 0, 0.675, -0.20, { r: 0.035 });
+  b.rotation.x = -0.08;
+  box(c, 0.40, 0.30, 0.012, colorMat('#45484d', { roughness: 0.62 }), 0, 0.665, -0.168, { r: 0.02 }).rotation.x = -0.08;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     box(c, 0.018, 0.45, 0.018, MAT.blackMetal, sx * 0.185, 0.225, sz * 0.175, { r: 0.004 });
   }
@@ -1276,14 +1279,9 @@ const BUILD = {
       diningChair(g, x, D / 2 + 0.28, Math.PI);
       diningChair(g, x, -D / 2 - 0.28, 0);
     }
-    // 소품
-    cyl(g, 0.052, 0.042, 0.16, colorMat('#e2ddd2', { roughness: 0.5 }), 0.12, H + 0.08, 0.02, 16);
-    for (let i = 0; i < 5; i++) {
-      const a = i / 5 * Math.PI * 2;
-      const st = box(g, 0.009, 0.20, 0.009, MAT.leaf, 0.12 + Math.cos(a) * 0.03, H + 0.24, 0.02 + Math.sin(a) * 0.03, { r: 0.003 });
-      st.rotation.z = Math.cos(a) * 0.32; st.rotation.x = Math.sin(a) * 0.32;
-    }
-    box(g, 0.30, 0.012, 0.22, colorMat('#2f3438', { roughness: 0.4 }), -W * 0.30, H + 0.008, D * 0.05, { r: 0.004 });
+    // 소품: 작은 대접과 리넨 매트
+    cyl(g, 0.10, 0.06, 0.045, colorMat('#e6e0d4', { roughness: 0.55 }), 0.12, H + 0.022, 0.02, 20);
+    box(g, 0.30, 0.008, 0.22, colorMat('#d7d3c9', { roughness: 0.85 }), -W * 0.30, H + 0.004, D * 0.05, { r: 0.002 });
   },
 
   /* 비스포크 4도어 냉장고 */
@@ -1629,7 +1627,7 @@ function floorPatch(x, z, w, d, mat, uvScale) {
   return m;
 }
 for (const r of ROOMS) {
-  floorPatch(r.x, r.z, r.w, r.d, r.wood ? MAT.floorWood : MAT.floorTile, r.wood ? 2.4 : 0.8);
+  floorPatch(r.x, r.z, r.w, r.d, r.wood ? MAT.floorWood : MAT.floorTile, r.wood ? 1.55 : 0.8);
 }
 
 // 벽
@@ -1862,15 +1860,15 @@ function addFixedProps() {
 
   // 3) 천장 조명 — 거실 코브 간접조명 + 방별 사각 LED + 주방 선형 LED (1인칭에서만)
   (function ceilingFixtures() {
-    const emit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5e6, emissiveIntensity: 1.3, roughness: 0.5 });
+    const emit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5e6, emissiveIntensity: 0.85, roughness: 0.5 });
     const trim = colorMat('#f1efea', { roughness: 0.5 });
     const y = -0.048;
     // 거실 코브(간접조명)
     const cx0 = 3.95, cx1 = 7.55, cz0 = 5.05, cz1 = 9.40;
-    box(ceiling, cx1 - cx0, 0.02, 0.065, emit, (cx0 + cx1) / 2 + OX, y, cz0 + OZ, { r: 0.002, cast: false });
-    box(ceiling, cx1 - cx0, 0.02, 0.065, emit, (cx0 + cx1) / 2 + OX, y, cz1 + OZ, { r: 0.002, cast: false });
-    box(ceiling, 0.065, 0.02, cz1 - cz0, emit, cx0 + OX, y, (cz0 + cz1) / 2 + OZ, { r: 0.002, cast: false });
-    box(ceiling, 0.065, 0.02, cz1 - cz0, emit, cx1 + OX, y, (cz0 + cz1) / 2 + OZ, { r: 0.002, cast: false });
+    box(ceiling, cx1 - cx0, 0.02, 0.05, emit, (cx0 + cx1) / 2 + OX, y, cz0 + OZ, { r: 0.002, cast: false });
+    box(ceiling, cx1 - cx0, 0.02, 0.05, emit, (cx0 + cx1) / 2 + OX, y, cz1 + OZ, { r: 0.002, cast: false });
+    box(ceiling, 0.05, 0.02, cz1 - cz0, emit, cx0 + OX, y, (cz0 + cz1) / 2 + OZ, { r: 0.002, cast: false });
+    box(ceiling, 0.05, 0.02, cz1 - cz0, emit, cx1 + OX, y, (cz0 + cz1) / 2 + OZ, { r: 0.002, cast: false });
     // 방별 사각 면발광 (안방·아이방·주방)
     for (const [x, z] of [[1.75, 6.35], [9.15, 8.05], [12.05, 8.35], [5.55, 2.05]]) {
       box(ceiling, 0.64, 0.028, 0.64, trim, x + OX, y, z + OZ, { r: 0.01, cast: false });
@@ -1911,7 +1909,7 @@ function addFixedProps() {
     for (let c = 0; c < cols; c++) {
       for (let r = 0; r < rows; r++) {
         const zc = z0 + cw * (c + 0.5), yc = rh * (r + 0.5);
-        box(g, 0.02, rh - 0.02, cw - 0.02, white, x0 - 0.018 + OX, yc, zc + OZ, { r: 0.002 });
+        box(g, 0.02, rh - 0.008, cw - 0.008, white, x0 - 0.018 + OX, yc, zc + OZ, { r: 0.002 });
       }
     }
     // 상단 오크 마감
@@ -2682,7 +2680,7 @@ async function boot() {
     it.id = it.id || nextId++;
     addItemToScene(it);
   }
-  window.__mp = { scene, renderer, sun, camera, controls, items, state, overviewPose, fitDistance };
+  window.__mp = { scene, renderer, sun, camera, controls, items, state, walk, applyWalkCamera, teleport, overviewPose, fitDistance };
   updateStats();
   resize();
   // 화면 비율에 맞춘 전체 3D 뷰로 천천히 들어오기
