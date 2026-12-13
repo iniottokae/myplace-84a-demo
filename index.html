@@ -434,7 +434,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
+renderer.toneMappingExposure = 0.86;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -460,7 +460,7 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xffffff, 0xc3b5a0, 0.62);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xc3b5a0, 0.50);
 scene.add(hemi);
 
 const sun = new THREE.DirectionalLight(0xfff0d6, 2.55);
@@ -570,6 +570,16 @@ const tileTex = canvasTexture(512, 512, (ctx, W, H) => {
     ctx.beginPath(); ctx.moveTo(i * s, 0); ctx.lineTo(i * s, H); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, i * s); ctx.lineTo(W, i * s); ctx.stroke();
   }
+});
+
+const blobTex = canvasTexture(128, 128, (ctx, W, H) => {
+  const g2 = ctx.createRadialGradient(W / 2, H / 2, 2, W / 2, H / 2, W / 2);
+  g2.addColorStop(0, 'rgba(52,40,26,0.62)');
+  g2.addColorStop(0.45, 'rgba(52,40,26,0.34)');
+  g2.addColorStop(0.75, 'rgba(52,40,26,0.12)');
+  g2.addColorStop(1, 'rgba(52,40,26,0)');
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, W, H);
 });
 
 const MAT = {
@@ -683,14 +693,14 @@ const ROOMS = [
 
 // 벽: 코너 기준 (x,z = 최소 모서리), h 생략 시 WALL_H
 const WALLS = [
-  // 외벽
-  { x: 0.00, z: 0.00, w: 0.14, d: 9.72 },
-  { x: 0.00, z: 0.00, w: 8.94, d: 0.14 },
-  { x: 8.88, z: 0.00, w: 0.14, d: 3.30 },
-  { x: 8.94, z: 3.24, w: 4.56, d: 0.14 },
-  { x: 13.38, z: 3.30, w: 0.14, d: 6.51 },
+  // 외벽 (ext: 카메라 쪽에 오면 자동으로 숨김)
+  { x: 0.00, z: 0.00, w: 0.14, d: 9.72, ext: 1 },
+  { x: 0.00, z: 0.00, w: 8.94, d: 0.14, ext: 1 },
+  { x: 8.88, z: 0.00, w: 0.14, d: 3.30, ext: 1 },
+  { x: 8.94, z: 3.24, w: 4.56, d: 0.14, ext: 1 },
+  { x: 13.38, z: 3.30, w: 0.14, d: 6.51, ext: 1 },
   // 남측 창호 하단 난간벽
-  { x: 0.00, z: 9.72, w: 13.50, d: 0.14, h: 0.72 },
+  { x: 0.00, z: 9.72, w: 13.50, d: 0.14, h: 0.72, ext: 1 },
   // 내부 칸막이
   { x: 1.66, z: 0.00, w: 0.10, d: 3.11 },
   { x: 1.66, z: 3.11, w: 0.10, d: 1.50 },
@@ -1111,19 +1121,28 @@ for (const r of ROOMS) {
 const wallsGroup = new THREE.Group();
 world.add(wallsGroup);
 
+const wallUnits = [];
+let southWallUnit = null;
 for (const w of WALLS) {
   const h = w.h || WALL_H;
+  const unit = new THREE.Group();
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w.w, h, w.d), MAT.wall);
   mesh.position.set(w.x + w.w / 2 + OX, h / 2, w.z + w.d / 2 + OZ);
   mesh.castShadow = true; mesh.receiveShadow = true;
-  wallsGroup.add(mesh);
+  unit.add(mesh);
   // 걸레받이
   if (h > 1.0) {
     const bb = new THREE.Mesh(new THREE.BoxGeometry(w.w + 0.022, 0.09, w.d + 0.022), MAT.wallTrim);
     bb.position.set(mesh.position.x, 0.045, mesh.position.z);
     bb.castShadow = false; bb.receiveShadow = true;
-    wallsGroup.add(bb);
+    unit.add(bb);
   }
+  wallsGroup.add(unit);
+  const out = new THREE.Vector3(mesh.position.x, 0, mesh.position.z);
+  if (out.length() < 0.25) out.set(0, 0, 1);
+  const rec = { group: unit, out: out.normalize(), anchor: mesh.position.clone(), ext: !!w.ext };
+  wallUnits.push(rec);
+  if (w.z > 9.7) southWallUnit = rec;
 }
 
 // 남측 창호 (통창 + 기둥)
@@ -1155,6 +1174,7 @@ for (const w of WALLS) {
     c.position.set(cx + OX, 1.16, zc + OZ - 0.16);
     c.castShadow = true; g.add(c);
   }
+  if (southWallUnit) { wallsGroup.remove(g); southWallUnit.group.add(g); }
 })();
 
 // 문
@@ -1335,6 +1355,16 @@ function buildItemObject(it) {
   const W = it.w / 1000, D = it.d / 1000, H = it.h / 1000;
   const fn = BUILD[it.kind] || BUILD.custom;
   try { fn(g, W, D, H, it); } catch (e) { console.warn('build fail', it.kind, e); BUILD.custom(g, W, D, H, it); }
+  // 바닥 접지 그림자 (부드러운 AO 느낌)
+  const fd0 = footprint(it);
+  const blob = new THREE.Mesh(
+    new THREE.PlaneGeometry(fd0.w * 1.22 + 0.08, fd0.d * 1.22 + 0.08),
+    new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: 0.62, depthWrite: false })
+  );
+  blob.rotation.x = -Math.PI / 2;
+  blob.position.y = 0.006;
+  blob.renderOrder = 1;
+  g.add(blob);
   g.userData.id = it.id;
   g.userData.kind = it.kind;
   applyTransform(it, g);
@@ -1929,6 +1959,17 @@ function animate() {
     updateWalk(dt);
   } else {
     controls.update();
+  }
+
+  // 카메라 쪽 외벽은 자동으로 숨겨 실내가 보이게
+  {
+    const tmp = new THREE.Vector3();
+    for (const u of wallUnits) {
+      if (!u.ext) { u.group.visible = true; continue; }
+      tmp.set(camera.position.x - u.anchor.x, 0, camera.position.z - u.anchor.z);
+      if (tmp.lengthSq() < 0.0001) { u.group.visible = true; continue; }
+      u.group.visible = state.view === 'walk' ? true : (tmp.normalize().dot(u.out) < 0.12);
+    }
   }
 
   if (selectedId && selBox && selBox.visible) {
