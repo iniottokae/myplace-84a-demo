@@ -127,6 +127,13 @@
   }
   .hint.gone{opacity:0;transform:translate(-50%,10px);pointer-events:none;}
 
+  .credit{
+    position:absolute;right:10px;top:12px;max-width:46vw;
+    font-size:9px;line-height:1.3;color:rgba(77,71,64,.62);text-align:right;
+    pointer-events:none;letter-spacing:-.01em;
+  }
+  @media (max-width:520px){ .credit{display:none;} }
+
   /* selected card */
   .sel-card{
     position:absolute;right:12px;bottom:calc(14px + var(--safe-b));left:auto;
@@ -306,6 +313,8 @@
         <div class="row" id="pill2">예상 <b>0.0</b> CBM · 약 <b>0.0</b>톤</div>
       </div>
 
+      <div class="credit">3D·텍스처: Poly Haven (CC0), ambientCG (CC0)<br>소파: Khronos GlamVelvetSofa (CC BY 4.0, E. Chadwick / Wayfair)</div>
+
       <div class="rail">
         <button id="btnAdd" aria-label="가구 추가"><span class="ic">＋</span>가구</button>
         <button id="btnWall" aria-label="벽 표시 전환"><span class="ic">▤</span>벽</button>
@@ -378,7 +387,7 @@
 <div class="boot" id="boot">
   <div class="boot-mark">MY PLACE</div>
   <div class="boot-bar"><i></i></div>
-  <p>3D 모델하우스를 세우는 중…</p>
+  <p id="bootMsg">3D 모델하우스를 세우는 중…</p>
 </div>
 
 <div class="err" id="err">
@@ -397,7 +406,7 @@
       if (b) b.classList.add('gone');
       if (e) e.classList.add('show');
     }
-  }, 18000);
+  }, 30000);
 </script>
 
 <script type="importmap">
@@ -414,6 +423,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 /* =========================================================
    0. 기하 상수
@@ -499,12 +510,12 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.05));
   scene.add(p);
 });
 
-// PBR 반사 환경
+// PBR 반사 환경 (실내 HDRI 로드 전까지의 기본값)
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
 try {
-  const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(renderer), 0.04);
   scene.environment = envRT.texture;
-  pmrem.dispose();
 } catch (e) { /* 환경맵 실패해도 나머지는 동작 */ }
 
 /* =========================================================
@@ -607,8 +618,8 @@ const MAT = {
   white:     new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.55 }),
   melamine:  new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.38, envMapIntensity: 0.8 }),
   carcass:   new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.6 }),
-  counter:   new THREE.MeshStandardMaterial({ color: 0xf0ece3, roughness: 0.24, metalness: 0.04, envMapIntensity: 1.0 }),
-  stone:     new THREE.MeshStandardMaterial({ color: 0xdedbd3, roughness: 0.25, metalness: 0.05 }),
+  counter:   new THREE.MeshPhysicalMaterial({ color: 0xf0ece3, roughness: 0.24, metalness: 0.04, envMapIntensity: 1.0, clearcoat: 0.6, clearcoatRoughness: 0.18 }),
+  stone:     new THREE.MeshPhysicalMaterial({ color: 0xdedbd3, roughness: 0.25, metalness: 0.05, envMapIntensity: 0.9, clearcoat: 0.5, clearcoatRoughness: 0.22 }),
   fabricGrey:new THREE.MeshStandardMaterial({ color: 0xb9b3a8, roughness: 0.98 }),
   darkWood:  new THREE.MeshStandardMaterial({ color: 0x533726, roughness: 0.45, envMapIntensity: 0.7 }),
   oak:       new THREE.MeshStandardMaterial({ color: 0xb08a5d, roughness: 0.52, envMapIntensity: 0.6 }),
@@ -644,6 +655,198 @@ function shade(hex, amt) {
   c.getHSL(hsl);
   c.setHSL(hsl.h, hsl.s, clamp(hsl.l + amt / 100, 0, 1));
   return '#' + c.getHexString();
+}
+
+// 린텍스처(침구·패브릭) — 색만 다른 재질을 캐시
+const _linenCache = new Map();
+function linenMat(hex) {
+  const key = hex || '#f8f6f1';
+  if (_linenCache.has(key)) return _linenCache.get(key);
+  let m;
+  if (TEX.linen && TEX.linen.d) {
+    m = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(key),
+      map: rep(TEX.linen.d, 1.6, 1.6),
+      normalMap: rep(TEX.linen.n, 1.6, 1.6),
+      roughnessMap: rep(TEX.linen.a, 1.6, 1.6),
+      roughness: 1.0, metalness: 0.0, envMapIntensity: 0.35
+    });
+  } else {
+    m = colorMat(key, { roughness: 0.94 });
+  }
+  _linenCache.set(key, m);
+  return m;
+}
+
+/* =========================================================
+   2-b. 실사 PBR 텍스처 · .glb 가구 · HDRI 로드
+   ========================================================= */
+const TEX = {};            // 로드된 실사 텍스처
+const GLB = {};            // 로드된 .glb 템플릿(원본 씬)
+
+// 모델별 배치 규칙: fit = exact(실측 치수에 정확히) / soft(과도한 찌그러짐 방지) / uniform(비율 유지)
+const GLB_SPEC = {
+  sofa_velvet:  { file: 'models/sofa_velvet.glb',  ry: 0,            fit: 'soft', maxStretch: 1.22 },
+  coffee_table: { file: 'models/coffee_table.glb', ry: Math.PI / 2,  fit: 'exact' },
+  dining_table: { file: 'models/dining_table.glb', ry: 0,            fit: 'exact' },
+  dining_chair: { file: 'models/dining_chair.glb', ry: Math.PI,      fit: 'uniform' },
+  sideboard:    { file: 'models/sideboard.glb',    ry: 0,            fit: 'exact' },
+  drawer:       { file: 'models/drawer.glb',       ry: 0,            fit: 'exact' },
+  side_table:   { file: 'models/side_table.glb',   ry: 0,            fit: 'exact' },
+  bookshelf:    { file: 'models/bookshelf.glb',    ry: 0,            fit: 'exact' },
+  bed_antique:  { file: 'models/bed_antique.glb',  ry: 0,            fit: 'soft', maxStretch: 1.15 },
+  pendant:      { file: 'models/pendant.glb',      ry: 0,            fit: 'uniform' }
+};
+
+// 카탈로그 종류별 기본 모델 (없으면 절차적 PBR 메시 폴백)
+const MODEL_FOR_KIND = {
+  couch: 'sofa_velvet',
+  table: 'coffee_table',
+  tv: 'sideboard',
+  dining: 'dining_table',
+  desk: 'dining_table',
+  bookshelf: 'bookshelf',
+  bed: 'bed_antique',
+  drawer: 'drawer'
+};
+
+const loadingManager = new THREE.LoadingManager();
+function setBootMsg(t) { const el = $('bootMsg'); if (el) el.textContent = t; }
+loadingManager.onProgress = (url, loaded, total) => setBootMsg(`실사 재질·가구 불러오는 중… ${loaded}/${total}`);
+
+const texLoader = new THREE.TextureLoader(loadingManager);
+const gltfLoader = new GLTFLoader(loadingManager);
+const hdrLoader = new RGBELoader(loadingManager);
+
+async function loadTexture(url, srgb) {
+  try {
+    const t = await texLoader.loadAsync(url);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.anisotropy = maxAniso;
+    return t;
+  } catch (e) {
+    console.warn('텍스처 로드 실패', url, e);
+    return null;
+  }
+}
+function rep(tex, x, y) {
+  if (!tex) return null;
+  const t = tex.clone();
+  t.needsUpdate = true;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(x, y);
+  return t;
+}
+
+async function loadAssets() {
+  setBootMsg('실사 재질을 불러오는 중…');
+  const P = 'textures/';
+  const [floorD, floorN, floorA, wallD, wallN, wallA,
+         rugD, rugN, rugA, linD, linN, linA,
+         woodD, woodN, woodA, marD, marN, marR] = await Promise.all([
+    loadTexture(P + 'floor/diffuse.jpg', true), loadTexture(P + 'floor/normal.jpg'), loadTexture(P + 'floor/arm.jpg'),
+    loadTexture(P + 'wall/diffuse.jpg', true), loadTexture(P + 'wall/normal.jpg'), loadTexture(P + 'wall/arm.jpg'),
+    loadTexture(P + 'rug/diffuse.jpg', true), loadTexture(P + 'rug/normal.jpg'), loadTexture(P + 'rug/arm.jpg'),
+    loadTexture(P + 'linen/diffuse.jpg', true), loadTexture(P + 'linen/normal.jpg'), loadTexture(P + 'linen/arm.jpg'),
+    loadTexture(P + 'wood/diffuse.jpg', true), loadTexture(P + 'wood/normal.jpg'), loadTexture(P + 'wood/arm.jpg'),
+    loadTexture(P + 'marble/diffuse.jpg', true), loadTexture(P + 'marble/normal.jpg'), loadTexture(P + 'marble/roughness.jpg')
+  ]);
+  TEX.floor = { d: floorD, n: floorN, a: floorA };
+  TEX.wall = { d: wallD, n: wallN, a: wallA };
+  TEX.rug = { d: rugD, n: rugN, a: rugA };
+  TEX.linen = { d: linD, n: linN, a: linA };
+  TEX.wood = { d: woodD, n: woodN, a: woodA };
+  TEX.marble = { d: marD, n: marN, a: marR };
+
+  setBootMsg('실사 가구 모델(.glb)을 불러오는 중…');
+  await Promise.all(Object.keys(GLB_SPEC).map(async (key) => {
+    try {
+      const gltf = await gltfLoader.loadAsync(GLB_SPEC[key].file);
+      GLB[key] = gltf.scene;
+    } catch (e) {
+      console.warn('.glb 로드 실패 — 절차적 메시로 대체:', key, e);
+    }
+  }));
+
+  setBootMsg('실내 환경광(HDRI)을 반사시키는 중…');
+  try {
+    const hdr = await hdrLoader.loadAsync('hdri/room_1k.hdr');
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    const rt = pmrem.fromEquirectangular(hdr);
+    scene.environment = rt.texture;
+    TEX.env = rt.texture;
+    hdr.dispose();
+  } catch (e) {
+    console.warn('HDRI 로드 실패 — RoomEnvironment 유지', e);
+  }
+
+  applyTextures();
+}
+
+function applyTextures() {
+  const { floor, wall, wood, marble } = TEX;
+  // 강마루 — 오크 결 + 노멀 + 러프니스(ARM G)
+  if (floor && floor.d) {
+    MAT.floorWood.map = floor.d;
+    MAT.floorWood.normalMap = rep(floor.n, 1, 1);
+    MAT.floorWood.normalScale.set(0.85, 0.85);
+    MAT.floorWood.roughnessMap = rep(floor.a, 1, 1);
+    MAT.floorWood.roughness = 1.0;
+    MAT.floorWood.clearcoat = 0.34;
+    MAT.floorWood.clearcoatRoughness = 0.42;
+    MAT.floorWood.envMapIntensity = 0.42;
+    MAT.floorWood.needsUpdate = true;
+  }
+  // 벽 — 무광 페인트 결
+  if (wall && wall.d) {
+    MAT.wall.map = rep(wall.d, 3, 2);
+    MAT.wall.normalMap = rep(wall.n, 3, 2);
+    MAT.wall.normalScale.set(0.35, 0.35);
+    MAT.wall.roughnessMap = rep(wall.a, 3, 2);
+    MAT.wall.roughness = 1.0;
+    MAT.wall.needsUpdate = true;
+  }
+  // 주방 대리석 상판 — 베인 + 광택
+  if (marble && marble.d) {
+    for (const key of ['counter', 'stone']) {
+      const m = MAT[key];
+      if (!m) continue;
+      m.map = rep(marble.d, 1, 1);
+      m.normalMap = rep(marble.n, 1, 1);
+      m.normalScale.set(0.5, 0.5);
+      m.roughnessMap = rep(marble.roughness, 1, 1);
+      m.roughness = 1.0;
+      m.envMapIntensity = 1.05;
+      m.needsUpdate = true;
+    }
+  }
+  // 원목 가구 결
+  if (wood && wood.d) {
+    MAT.oak.map = rep(wood.d, 1, 1);
+    MAT.oak.normalMap = rep(wood.n, 1, 1);
+    MAT.oak.roughnessMap = rep(wood.a, 1, 1);
+    MAT.oak.color.set(0xffffff);
+    MAT.oak.roughness = 0.95;
+    MAT.oak.envMapIntensity = 0.5;
+    MAT.oak.needsUpdate = true;
+  }
+  // 침구 린넨
+  if (TEX.linen && TEX.linen.d) {
+    MAT.linen = new THREE.MeshStandardMaterial({
+      map: rep(TEX.linen.d, 1.6, 1.6),
+      normalMap: rep(TEX.linen.n, 1.6, 1.6),
+      roughnessMap: rep(TEX.linen.a, 1.6, 1.6),
+      roughness: 1.0, metalness: 0.0, envMapIntensity: 0.35
+    });
+  }
+  // 거울 도어 — HDRI 반사
+  MAT.mirror.envMapIntensity = 2.1;
+  MAT.mirror.roughness = 0.03;
+  MAT.mirror.needsUpdate = true;
+  MAT.glass.envMapIntensity = 1.8;
+  MAT.chrome.envMapIntensity = 1.7;
+  MAT.steel.envMapIntensity = 1.4;
 }
 
 /* =========================================================
@@ -772,9 +975,9 @@ const DEFAULT_ITEMS = [
   { id: 8,  kind: 'drawer',   name: '엔틱 협탁',         w: 550,  d: 450,  h: 600,  x: 200,   y: 7550, rot: 0,  col: '#5f3b26' },
   { id: 9,  kind: 'wardrobe', name: '안방 붙박이장',     w: 3000, d: 620,  h: 2200, x: 450,   y: 4680, rot: 0,  col: '#f4f3ef', panels: 6, mirrorIdx: 4 },
   { id: 10, kind: 'drawer',   name: '엔틱 5단 서랍장',   w: 950,  d: 500,  h: 1200, x: 2550,  y: 4700, rot: 0,  col: '#6b432b' },
-  { id: 11, kind: 'drawer',   name: '드레스룸 서랍장',   w: 1200, d: 500,  h: 850,  x: 1150,  y: 700,  rot: 270, col: '#5f3b26' },
+  { id: 11, kind: 'drawer',   name: '드레스룸 서랍장',   w: 1200, d: 500,  h: 850,  x: 1150,  y: 700,  rot: 270, col: '#5f3b26', model: 'drawer' },
   // 복도
-  { id: 12, kind: 'table',    name: '엔틱 콘솔',         w: 1000, d: 380,  h: 780,  x: 8100,  y: 3400, rot: 0,  col: '#6b432b' },
+  { id: 12, kind: 'table',    name: '엔틱 콘솔',         w: 1000, d: 380,  h: 780,  x: 8100,  y: 3400, rot: 0,  col: '#6b432b', model: 'none' },
   // 침실2
   { id: 13, kind: 'bed',      name: '침실2 화이트 침대', w: 1100, d: 2000, h: 900,  x: 9300,  y: 7700, rot: 0,  col: '#eceae4', padCol: '#ecd9a2' },
   { id: 14, kind: 'desk',     name: '침실2 책상',        w: 1200, d: 650,  h: 740,  x: 7900,  y: 8950, rot: 0,  col: '#f1efe9' },
@@ -964,8 +1167,8 @@ const BUILD = {
   /* 침대 */
   bed(g, W, D, H, it) {
     const wood = it.antique ? MAT.darkWood : colorMat(it.col, { roughness: 0.55 });
-    const pad = colorMat(it.padCol || '#e6e0d2', { roughness: 0.92 });
-    const sheet = colorMat('#f8f6f1', { roughness: 0.94 });
+    const pad = linenMat(it.padCol || '#e6e0d2');
+    const sheet = linenMat('#f8f6f1');
     const hbH = it.antique ? H : H * 0.78;
     const legH = 0.12;
     // 헤드보드
@@ -1099,6 +1302,125 @@ const BUILD = {
 };
 
 /* =========================================================
+   5-b. .glb 가구 배치 — 바운딩 박스 실측 후 치수·접지 정렬
+   ========================================================= */
+function addModel(g, key, W, D, H, opt) {
+  opt = opt || {};
+  const spec = GLB_SPEC[key];
+  const tpl = GLB[key];
+  if (!spec || !tpl) return false;
+
+  const holder = new THREE.Group();
+  const inst = tpl.clone(true);
+  inst.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    o.userData.sharedGeometry = true;      // 원본과 지오메트리 공유 → dispose 금지
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m || !('envMapIntensity' in m)) continue;
+      m.envMapIntensity = (m.metalness || 0) > 0.4 ? 1.25 : 0.65;
+    }
+  });
+
+  holder.rotation.y = opt.ry !== undefined ? opt.ry : (spec.ry || 0);
+  holder.add(inst);
+  g.add(holder);
+  holder.updateMatrixWorld(true);
+
+  const size = new THREE.Box3().setFromObject(holder).getSize(new THREE.Vector3());
+  size.x = Math.max(size.x, 1e-4); size.y = Math.max(size.y, 1e-4); size.z = Math.max(size.z, 1e-4);
+
+  const fit = opt.fit || spec.fit || 'exact';
+  let sx, sy, sz;
+  if (fit === 'uniform') {
+    const k = Math.min(W / size.x, D / size.z, H / size.y);
+    sx = sy = sz = k;
+  } else if (fit === 'soft') {
+    const m = spec.maxStretch || 1.2;
+    const cl = (v) => clamp(v, 1 / m, m);
+    sx = cl(W / size.x); sz = cl(D / size.z); sy = cl(H / size.y);
+  } else {
+    sx = W / size.x; sz = D / size.z; sy = H / size.y;
+  }
+  holder.scale.set(sx, sy, sz);
+  holder.updateMatrixWorld(true);
+
+  const b2 = new THREE.Box3().setFromObject(holder);
+  holder.position.x += (opt.dx || 0) - (b2.min.x + b2.max.x) / 2;
+  holder.position.z += (opt.dz || 0) - (b2.min.z + b2.max.z) / 2;
+  holder.position.y += (opt.dy || 0) - b2.min.y;   // 바닥 y=0 에 착지
+  holder.updateMatrixWorld(true);
+  return true;
+}
+
+/* 종류별 .glb 조립 — 필요한 부속(의자·TV·소품)까지 붙인다. false 면 절차적 메시로 폴백 */
+const GLB_BUILD = {
+  couch(g, W, D, H) {
+    return addModel(g, 'sofa_velvet', W, D, H);
+  },
+
+  table(g, W, D, H) {
+    if (H > 0.62) return false;        // 콘솔·사이드테이블처럼 높은 것은 PBR 메시 폴백
+    if (!addModel(g, 'coffee_table', W, D, H)) return false;
+    box(g, 0.30, 0.035, 0.22, MAT.book2, -W * 0.17, H + 0.018, D * 0.06, { r: 0.005, cast: false });
+    cyl(g, 0.05, 0.042, 0.13, MAT.pot, W * 0.26, H + 0.066, -D * 0.07, 14);
+    return true;
+  },
+
+  tv(g, W, D, H) {
+    if (!addModel(g, 'sideboard', W, D, H)) return false;
+    const tvW = Math.min(1.66, W * 0.70), tvH = tvW * 9 / 16;
+    const z0 = -D * 0.12, y0 = H;
+    box(g, 0.30, 0.018, 0.20, MAT.black, 0, y0 + 0.009, z0, { r: 0.007 });
+    box(g, 0.07, 0.10, 0.05, MAT.black, 0, y0 + 0.065, z0, { r: 0.01 });
+    box(g, tvW + 0.03, tvH + 0.03, 0.04, MAT.black, 0, y0 + 0.12 + tvH / 2, z0, { r: 0.008 });
+    const scr = box(g, tvW, tvH, 0.012, MAT.screen, 0, y0 + 0.12 + tvH / 2, z0 + 0.027, { r: 0.003, cast: false });
+    scr.receiveShadow = false;
+    return true;
+  },
+
+  dining(g, W, D, H) {
+    if (!addModel(g, 'dining_table', W, D, H)) return false;
+    const cw = Math.min(0.46, W * 0.26), ch = Math.min(0.92, H * 1.2);
+    const cx = W * 0.27, cz = D / 2 + 0.30;
+    addModel(g, 'dining_chair', cw, cw * 1.15, ch, { ry: Math.PI, dx: cx, dz: cz });
+    addModel(g, 'dining_chair', cw, cw * 1.15, ch, { ry: Math.PI, dx: -cx, dz: cz });
+    addModel(g, 'dining_chair', cw, cw * 1.15, ch, { ry: 0, dx: cx, dz: -cz });
+    addModel(g, 'dining_chair', cw, cw * 1.15, ch, { ry: 0, dx: -cx, dz: -cz });
+    cyl(g, 0.05, 0.05, 0.16, MAT.pot, 0, H + 0.08, -D * 0.12, 12);
+    cyl(g, 0.09, 0.07, 0.06, colorMat('#e3d9c6'), W * 0.2, H + 0.03, D * 0.16, 14);
+    return true;
+  },
+
+  desk(g, W, D, H) {
+    if (!addModel(g, 'dining_table', W, D, H)) return false;
+    const cw = Math.min(0.46, W * 0.32);
+    addModel(g, 'dining_chair', cw, cw * 1.1, Math.min(0.9, H * 1.18), { ry: 0, dz: D / 2 + 0.28 });
+    box(g, 0.34, 0.012, 0.24, colorMat('#2f3438', { roughness: 0.4 }), -W * 0.16, H + 0.02, D * 0.05, { r: 0.004, cast: false });
+    cyl(g, 0.035, 0.03, 0.10, MAT.pot, W * 0.34, H + 0.05, -D * 0.20, 12);
+    return true;
+  },
+
+  drawer(g, W, D, H) {
+    if (H >= 0.95 && W >= 0.8) return addModel(g, 'drawer', W, D, H);
+    if (W <= 0.9 && D <= 0.7) return addModel(g, 'side_table', W, D, H);
+    return false;   // 가로로 긴 낮은 서랍장은 PBR 메시가 더 자연스럽다
+  },
+
+  bookshelf(g, W, D, H) {
+    if (H < 1.75) return false;        // 낮은 책장은 PBR 메시 폴백이 더 자연스럽다
+    return addModel(g, 'bookshelf', W, D, H);
+  },
+
+  bed(g, W, D, H, it) {
+    if (!it.antique) return false;     // 흰 침대는 린넨 PBR 폴백
+    return addModel(g, 'bed_antique', W, D, H);
+  }
+};
+
+/* =========================================================
    6. 월드 구성 — 바닥 · 벽 · 창호 · 고정 설비
    ========================================================= */
 const world = new THREE.Group();
@@ -1131,7 +1453,7 @@ function floorPatch(x, z, w, d, mat, uvScale) {
   return m;
 }
 for (const r of ROOMS) {
-  floorPatch(r.x, r.z, r.w, r.d, r.wood ? MAT.floorWood : MAT.floorTile, r.wood ? 1.15 : 0.8);
+  floorPatch(r.x, r.z, r.w, r.d, r.wood ? MAT.floorWood : MAT.floorTile, r.wood ? 2.4 : 0.8);
 }
 
 // 벽
@@ -1319,6 +1641,47 @@ bathroom(11.70, 3.30, 1.80, 2.65);
   world.add(g);
 })();
 
+/* ---------- 고정 소품: 거실 러그 · 펜던트 (실사 텍스처/모델) ---------- */
+function addFixedProps() {
+  // 거실 패브릭 러그
+  if (TEX.rug && TEX.rug.d) {
+    const mat = new THREE.MeshStandardMaterial({
+      map: rep(TEX.rug.d, 1.6, 1.2),
+      normalMap: rep(TEX.rug.n, 1.6, 1.2),
+      roughnessMap: rep(TEX.rug.a, 1.6, 1.2),
+      roughness: 1.0, metalness: 0.0, envMapIntensity: 0.22
+    });
+    const rug = new THREE.Mesh(rboxGeo(2.72, 0.016, 2.00, 0.005), mat);
+    rug.position.set(5.95 + OX, 0.008, 7.32 + OZ);
+    rug.receiveShadow = true;
+    rug.castShadow = false;
+    world.add(rug);
+    // 러그 가장자리 홈(두께감)
+    const edge = new THREE.Mesh(
+      new THREE.BoxGeometry(2.76, 0.008, 2.04),
+      new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 0.95 })
+    );
+    edge.position.set(5.95 + OX, 0.004, 7.32 + OZ);
+    edge.receiveShadow = true;
+    world.add(edge);
+  }
+
+  // 식탁 · 아일랜드 펜던트
+  for (const [x, z] of [[5.58, 3.60], [5.28, 2.10]]) {
+    const g = new THREE.Group();
+    g.position.set(x + OX, WALL_H - 0.02, z + OZ);
+    world.add(g);
+    if (!addModel(g, 'pendant', 0.52, 0.52, 0.82, { fit: 'uniform' })) {
+      // 모델이 없으면 간단한 조명기구로 대신
+      cyl(g, 0.02, 0.02, 0.55, MAT.black, 0, -0.28, 0, 8);
+      const shade = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), MAT.white);
+      shade.position.set(0, -0.68, 0);
+      shade.scale.y = 0.72;
+      g.add(shade);
+    }
+  }
+}
+
 /* ---------- 방 이름 라벨 (탑뷰) ---------- */
 function labelSprite(text, wm) {
   const pad = 12, fs = 42;
@@ -1381,8 +1744,22 @@ function slug(it) { return 'item-' + it.id; }
 function buildItemObject(it) {
   const g = new THREE.Group();
   const W = it.w / 1000, D = it.d / 1000, H = it.h / 1000;
-  const fn = BUILD[it.kind] || BUILD.custom;
-  try { fn(g, W, D, H, it); } catch (e) { console.warn('build fail', it.kind, e); BUILD.custom(g, W, D, H, it); }
+
+  // 1) 실사 .glb 모델 우선 (실패하면 아래 절차적 고디테일 PBR 메시로 폴백)
+  let made = false;
+  const glbFn = (it.model === 'none') ? null : GLB_BUILD[it.kind];
+  if (glbFn) {
+    try { made = glbFn(g, W, D, H, it) === true; }
+    catch (e) { console.warn('.glb 배치 실패', it.kind, e); made = false; }
+    if (!made) { while (g.children.length) g.remove(g.children[0]); }
+  }
+
+  // 2) 절차적 폴백
+  if (!made) {
+    const fn = BUILD[it.kind] || BUILD.custom;
+    try { fn(g, W, D, H, it); }
+    catch (e) { console.warn('build fail', it.kind, e); BUILD.custom(g, W, D, H, it); }
+  }
   // 바닥 접지 그림자 (부드러운 AO 느낌)
   const fd0 = footprint(it);
   const blob = new THREE.Mesh(
@@ -1406,10 +1783,9 @@ function applyTransform(it, g) {
 }
 function disposeObject(o) {
   o.traverse(c => {
-    if (c.isMesh) {
-      if (c.geometry) c.geometry.dispose();
-      // 공유 재질은 건드리지 않는다
-    }
+    if (!c.isMesh) return;
+    // .glb 원본과 공유하는 지오메트리는 다른 인스턴스 때문에 해제하지 않는다
+    if (c.geometry && !c.userData.sharedGeometry) c.geometry.dispose();
   });
 }
 
@@ -1454,7 +1830,7 @@ function save() {
   try {
     const plain = items.map(it => ({
       id: it.id, kind: it.kind, name: it.name, w: it.w, d: it.d, h: it.h,
-      x: it.x, y: it.y, rot: it.rot, col: it.col,
+      x: it.x, y: it.y, rot: it.rot, col: it.col, model: it.model,
       padCol: it.padCol, antique: it.antique, panels: it.panels, mirrorIdx: it.mirrorIdx, tall: it.tall
     }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(plain));
@@ -2053,7 +2429,9 @@ function fail(msg) {
   const b = $('boot'); if (b) b.classList.add('gone');
 }
 
-function boot() {
+async function boot() {
+  await loadAssets();
+  addFixedProps();
   const loaded = loadItems();
   nextId = Math.max(0, ...loaded.map(i => i.id || 0)) + 1;
   items = [];
@@ -2078,12 +2456,10 @@ function boot() {
   animate();
 }
 
-try {
-  boot();
-} catch (e) {
+boot().catch((e) => {
   console.error(e);
   fail('초기화 중 오류가 발생했습니다: ' + (e && e.message ? e.message : e));
-}
+});
 
 window.addEventListener('error', (e) => {
   if (!e.message) return;
