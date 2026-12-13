@@ -398,6 +398,24 @@
 <div class="toast" id="toast"></div>
 
 <script>
+  // 진단용 오류 수집 — 콘솔 에러/미처리 예외를 window.__myplaceErrors 에 남긴다
+  window.__myplaceErrors = [];
+  (function () {
+    var push = function (m) { try { window.__myplaceErrors.push(String(m)); } catch (e) {} };
+    window.addEventListener('error', function (e) {
+      push(e.message || (e.error && e.error.message) || ('error: ' + (e.target && e.target.src || '')));
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) {
+      push('rejection: ' + ((e.reason && e.reason.message) || e.reason));
+    });
+    var ce = console.error.bind(console);
+    console.error = function () { push(Array.prototype.slice.call(arguments).join(' ')); ce.apply(console, arguments); };
+    var cw = console.warn.bind(console);
+    console.warn = function () { push('warn: ' + Array.prototype.slice.call(arguments).join(' ')); cw.apply(console, arguments); };
+  })();
+</script>
+
+<script>
   // CDN·WebGL이 막혔을 때를 위한 안전망
   window.setTimeout(function () {
     if (!window.__myplaceReady) {
@@ -478,7 +496,7 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xffffff, 0xcfc6b8, 0.95);
+const hemi = new THREE.HemisphereLight(0xfdfbf6, 0xd2ccc2, 1.00);
 scene.add(hemi);
 
 const sun = new THREE.DirectionalLight(0xfff0d8, 3.35);
@@ -505,11 +523,11 @@ bounce.position.set(1.5, 9, 2.0);
 bounce.target.position.set(0, 0, 0);
 scene.add(bounce, bounce.target);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.24));
+scene.add(new THREE.AmbientLight(0xf8f4ec, 0.3));
 
 // 따뜻한 실내등 (그림자 없이 분위기만)
-[[3.2, 2.28, 1.4, 0xffd9b0, 0.8], [3.0, 2.28, 5.6, 0xffe2c4, 0.7], [-3.4, 2.28, 4.6, 0xffdcb8, 0.6],
- [-2.6, 2.28, -2.0, 0xffd6ab, 0.6], [4.6, 2.28, -2.6, 0xffd8b0, 0.5], [3.6, 2.28, -0.4, 0xffd8b0, 0.5]
+[[3.2, 2.28, 1.4, 0xffeed8, 0.8], [3.0, 2.28, 5.6, 0xfff0de, 0.7], [-3.4, 2.28, 4.6, 0xffeddc, 0.6],
+ [-2.6, 2.28, -2.0, 0xffead6, 0.6], [4.6, 2.28, -2.6, 0xffeeda, 0.5], [3.6, 2.28, -0.4, 0xffeeda, 0.5]
 ].forEach(([x, y, z, c, i]) => {
   const p = new THREE.PointLight(c, i, 9, 2);
   p.position.set(x, y, z);
@@ -1719,7 +1737,7 @@ function labelSprite(text, wm) {
 // 천장 (1인칭에서만 보이게)
 const ceiling = new THREE.Mesh(
   new THREE.BoxGeometry(PLAN_W + 0.1, 0.06, PLAN_H + 0.1),
-  new THREE.MeshStandardMaterial({ color: 0xf7f3ec, roughness: 0.95, emissive: 0x39332c, emissiveIntensity: 0.55 })
+  new THREE.MeshStandardMaterial({ color: 0xfbf8f2, roughness: 0.96, emissive: 0x6a6258, emissiveIntensity: 0.35 })
 );
 ceiling.position.set(0, WALL_H + 0.03, 0);
 ceiling.castShadow = false;
