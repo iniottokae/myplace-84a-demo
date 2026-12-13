@@ -2625,8 +2625,8 @@ function overviewPose() {
   const portrait = camera.aspect < 1.15;
   const az = (portrait ? 90 : 38) * D2R;
   const dir = new THREE.Vector3(Math.sin(az), portrait ? 1.18 : 1.02, Math.cos(az)).normalize();
-  // margin>1 이면 화면 가장자리에 여백이 남는다 — 폰에서는 '축소된 모형'처럼 한눈에 들어오게
-  const d = fitDistance(dir, tgt, portrait ? 1.22 : 1.16);
+  // margin>1 이면 화면 가장자리에 여백이 남는다 — 폰에서는 모형이 작아 보이지 않게 여백을 줄인다
+  const d = fitDistance(dir, tgt, portrait ? 1.10 : 1.16);
   return { pos: tgt.clone().addScaledVector(dir, d), tgt };
 }
 function topPose() {
@@ -3115,7 +3115,7 @@ let firstFrame = true;
 
 /* 선명도 ↔ 프레임 균형 — 처음엔 DPR 2.5로 또렷하게, 무거우면 두 단계까지 낮춤 */
 let dprStep = 0;
-const perf = { t: 0, frames: 0 };
+const perf = { t: 0, frames: 0, warm: 0, slow: 0 };
 function lowerPixelRatio() {
   dprStep++;
   const base = window.devicePixelRatio || 1;
@@ -3124,11 +3124,15 @@ function lowerPixelRatio() {
 }
 function perfTick(dt) {
   if (dprStep >= 2) return;
+  // 로딩·셰이더 컴파일 구간은 평균에서 제외
+  perf.warm += dt;
+  if (perf.warm < 4) return;
   perf.t += dt; perf.frames++;
-  if (perf.t < 2.5) return;
+  if (perf.t < 3) return;
   const fps = perf.frames / perf.t;
   perf.t = 0; perf.frames = 0;
-  if (fps < 46) lowerPixelRatio();
+  perf.slow = fps < 44 ? perf.slow + 1 : 0;
+  if (perf.slow >= 2) { lowerPixelRatio(); perf.slow = 0; }
 }
 
 function animate() {
