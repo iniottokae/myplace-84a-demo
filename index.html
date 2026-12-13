@@ -3089,8 +3089,7 @@ document.querySelectorAll('.views button').forEach(b => {
   b.onclick = () => setView(b.dataset.view);
 });
 
-// 첫 안내는 자동으로 사라짐
-setTimeout(() => $('hint').classList.add('gone'), 7000);
+// 첫 안내는 3D가 뜨고 나서 잡시 보이고 사라진다
 $('stage').addEventListener('pointerdown', () => $('hint').classList.add('gone'), { once: true });
 
 /* =========================================================
@@ -3209,6 +3208,7 @@ function animate() {
     window.__myplaceReady = true;
     $('boot').classList.add('gone');
     setTimeout(() => { const b = $('boot'); if (b) b.remove(); }, 700);
+    setTimeout(() => $('hint').classList.add('gone'), 7000);
   }
 }
 
