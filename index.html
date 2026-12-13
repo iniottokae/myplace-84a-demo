@@ -1350,7 +1350,7 @@ function labelSprite(text, wm) {
 // 천장 (1인칭에서만 보이게)
 const ceiling = new THREE.Mesh(
   new THREE.BoxGeometry(PLAN_W + 0.1, 0.06, PLAN_H + 0.1),
-  new THREE.MeshStandardMaterial({ color: 0xf7f3ec, roughness: 0.95 })
+  new THREE.MeshStandardMaterial({ color: 0xf7f3ec, roughness: 0.95, emissive: 0x39332c, emissiveIntensity: 0.55 })
 );
 ceiling.position.set(0, WALL_H + 0.03, 0);
 ceiling.castShadow = false;
