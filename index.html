@@ -452,7 +452,7 @@ controls.rotateSpeed = 0.62;
 controls.zoomSpeed = 0.85;
 controls.panSpeed = 0.7;
 controls.minDistance = 2.2;
-controls.maxDistance = 42;
+controls.maxDistance = 70;
 controls.maxPolarAngle = 1.46;
 controls.minPolarAngle = 0.05;
 controls.screenSpacePanning = false;
@@ -1409,14 +1409,13 @@ function save() {
 function updateStats() {
   let raw = 0;
   for (const it of items) raw += (it.w / 1000) * (it.d / 1000) * (it.h / 1000);
-  const cbm = raw * 1.45;                 // 포장·적재 여유 포함
-  const ton = cbm / 4;                    // 4 CBM ≈ 1톤
+  const cbm = raw;                 // 가구 외곽 부피 = 적재 상자 부피 상당
+  const ton = cbm / 5.2;           // 국내 이사 기준 약 5.2 CBM ≈ 1톤
   let truck = '1톤 용달';
-  if (cbm > 30) truck = '6톤 이상 협의';
-  else if (cbm > 24) truck = '5톤 포장이사';
-  else if (cbm > 12) truck = '2.5톤 포장이사';
-  else if (cbm > 5) truck = '1톤 포장이사';
-  $('pill1').innerHTML = `가구 <b>${items.length}</b>점 · 부피 <b>${raw.toFixed(1)}</b> m³`;
+  if (cbm > 26) truck = '5톤 + 추가 차량';
+  else if (cbm > 13) truck = '5톤 포장이사';
+  else if (cbm > 5) truck = '2.5톤 포장이사';
+  $('pill1').innerHTML = `가구 <b>${items.length}</b>점 · 가구 부피 <b>${raw.toFixed(1)}</b> m³`;
   $('pill2').innerHTML = `예상 <b>${cbm.toFixed(1)}</b> CBM · 약 <b>${ton.toFixed(1)}</b>톤 · ${truck}`;
 }
 
@@ -1544,6 +1543,27 @@ const VIEW_POS = {
   'top': { pos: new THREE.Vector3(0, 21.5, 0.02), tgt: new THREE.Vector3(0, 0, 0.02), polar: 0.30, minD: 4 }
 };
 
+// 화면 비율에 맞춰 집 전체가 들어오는 거리
+function fovH() {
+  const v = camera.fov * D2R;
+  return 2 * Math.atan(Math.tan(v / 2) * Math.max(camera.aspect, 0.2));
+}
+function overviewPose() {
+  const v = camera.fov * D2R, h = fovH();
+  const R = Math.hypot(PLAN_W, PLAN_H) / 2 * 1.04;
+  const d = R / Math.tan(Math.min(v, h) / 2) * 0.86;
+  const dir = new THREE.Vector3(0.52, 1.0, 0.84).normalize();
+  const tgt = new THREE.Vector3(0.05, 0.45, 0.45);
+  return { pos: tgt.clone().add(dir.multiplyScalar(d)), tgt };
+}
+function topPose() {
+  const v = camera.fov * D2R, h = fovH();
+  const dv = (PLAN_H / 2) / Math.tan(v / 2);
+  const dh = (PLAN_W / 2) / Math.tan(h / 2);
+  const y = Math.max(dv, dh) * 1.16;
+  return { pos: new THREE.Vector3(0, y, 0.02), tgt: new THREE.Vector3(0, 0, 0.02) };
+}
+
 function setView(v) {
   if (state.view === v) {
     if (v === 'walk') resetWalk();
@@ -1567,7 +1587,8 @@ function setView(v) {
   } else {
     controls.enabled = true;
     camera.fov = 46; camera.updateProjectionMatrix();
-    const cfg = VIEW_POS[v] || VIEW_POS['3d'];
+    const cfg = v === 'top' ? Object.assign(topPose(), { polar: 0.30, minD: 4 })
+                            : Object.assign(overviewPose(), { polar: 1.46, minD: 2.2 });
     controls.maxPolarAngle = cfg.polar;
     controls.minDistance = cfg.minD;
     tween = {
@@ -1948,7 +1969,16 @@ function boot() {
   }
   updateStats();
   resize();
-  applyWalkCamera();
+  // 화면 비율에 맞춘 전체 3D 뷰로 천천히 들어오기
+  const pose = overviewPose();
+  camera.position.copy(pose.pos).multiplyScalar(1.35).setY(pose.pos.y * 1.5);
+  controls.target.copy(pose.tgt);
+  controls.update();
+  tween = {
+    t: 0, dur: 1.15,
+    fromPos: camera.position.clone(), toPos: pose.pos.clone(),
+    fromTgt: controls.target.clone(), toTgt: pose.tgt.clone()
+  };
   animate();
 }
 
