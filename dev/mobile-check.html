@@ -2,22 +2,32 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>MY PLACE — 모바일 뷰포트 확인 (390×844)</title>
+<title>MY PLACE — 모바일 뷰포트 확인</title>
 <style>
-  html,body{margin:0;background:#3a3a3a;font-family:system-ui,sans-serif;}
-  /* 390×844 = 안드로이드 폰 세로 화면(예: Galaxy S23) CSS 픽셀 크기 */
-  #phone{position:absolute;left:0;top:0;width:390px;height:844px;border:0;background:#f4f3f0;display:block;}
-  #label{position:absolute;left:410px;top:12px;color:#e8e8e8;font-size:13px;line-height:1.6;}
-  #label b{font-size:15px;}
-  #label a{color:#ffb27a;}
+  html,body{margin:0;background:#2f2f2f;color:#eee;font-family:system-ui,sans-serif;}
+  #box{padding:40px;}
+  h1{font-size:18px;margin:0 0 8px;}
+  p{font-size:13px;color:#bbb;line-height:1.7;margin:0 0 18px;}
+  button{
+    appearance:none;border:1px solid #6f6f6f;background:#4a4a4a;color:#fff;
+    font-size:15px;font-weight:700;padding:14px 22px;border-radius:12px;cursor:pointer;
+  }
+  button:active{background:#bf6239;border-color:#bf6239;}
+  code{background:#242424;padding:2px 6px;border-radius:5px;font-size:12px;}
 </style>
 </head>
 <body>
-<iframe id="phone" src="../index.html" width="390" height="844" title="MY PLACE 모바일 뷰포트"></iframe>
-<div id="label">
-  <b>모바일 세로 뷰포트 390 × 844</b><br>
-  왼쪽 프레임이 실제 폰 크기 그대로 렌더링됩니다.<br>
-  <a href="../index.html">데모 전체 화면으로 열기</a>
+<div id="box">
+  <h1>모바일 세로 뷰포트 확인용 창</h1>
+  <p>아래 버튼을 누르면 <b>390 × 844</b>(안드로이드 폰 세로) 크기의 새 창에서 데모가 열립니다.<br>
+     같은 화면을 <code>../index.html</code>로 직접 열어도 됩니다.</p>
+  <button id="open" type="button">모바일 창 열기 (390×844)</button>
 </div>
+<script>
+  document.getElementById('open').addEventListener('click', function () {
+    window.open('../index.html?mobile=1', 'myplaceMobile',
+      'width=390,height=844,left=40,top=40,resizable=yes,scrollbars=no');
+  });
+</script>
 </body>
 </html>
