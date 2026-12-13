@@ -530,6 +530,10 @@ const clamp = THREE.MathUtils.clamp;
 
 const $ = (id) => document.getElementById(id);
 const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+// ?dpr=2.5 처럼 렌더 배율을 고정해 폰 화면의 선명도를 그대로 미리 볼 수 있다
+const QS = new URLSearchParams(location.search);
+const DPR_PARAM = parseFloat(QS.get('dpr'));
+const BASE_DPR = Math.min((isFinite(DPR_PARAM) && DPR_PARAM > 0) ? DPR_PARAM : (window.devicePixelRatio || 1), 3);
 
 /* =========================================================
    1. 렌더러 · 씬 · 카메라
@@ -542,11 +546,11 @@ try {
   fail('WebGL 컨텍스트를 만들지 못했습니다.');
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));   // 선명도 — 기기 DPR을 2.5배까지
+renderer.setPixelRatio(Math.min(BASE_DPR, 2.5));   // 선명도 — 기기 DPR을 2.5배까지
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.96;   // 뽀얗지 않게 — 바닥·벽 경계와 입체감 유지
+renderer.toneMappingExposure = 0.93;   // 뽀얗지 않게 — 바닥·벽 경계와 입체감 유지
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -571,10 +575,10 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xf6f6f4, 0xc8c4bc, 0.56);
+const hemi = new THREE.HemisphereLight(0xf6f6f4, 0xc8c4bc, 0.46);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xfff6ec, 2.25);
+const sun = new THREE.DirectionalLight(0xfff6ec, 2.4);
 sun.position.set(5.5, 13.5, 14.0);
 sun.target.position.set(0, 0, -1.5);
 sun.castShadow = true;
@@ -3118,7 +3122,7 @@ let dprStep = 0;
 const perf = { t: 0, frames: 0, warm: 0, slow: 0 };
 function lowerPixelRatio() {
   dprStep++;
-  const base = window.devicePixelRatio || 1;
+  const base = BASE_DPR;
   renderer.setPixelRatio(Math.max(1, Math.min(base, dprStep === 1 ? 2.0 : 1.6)));
   resize();
 }
