@@ -8,7 +8,7 @@
 <title>MY PLACE — 84A 3D 인테리어</title>
 <style>
   :root{
-    --bg:#f7f4ef;
+    --bg:#f4f3f0;
     --surface:#ffffff;
     --surface-2:#f1ece3;
     --ink:#1d1a16;
@@ -71,11 +71,11 @@
 
   /* ---------- stage ---------- */
   .stage{position:relative;flex:1 1 0%;min-height:0;overflow:hidden;
-    background:radial-gradient(120% 100% at 50% 8%, #fdfbf7 0%, #f1ece3 46%, #ddd5c9 100%);}
+    background:radial-gradient(120% 100% at 50% 8%, #fbfaf8 0%, #efeeea 46%, #dad8d2 100%);}
   #stage{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none;}
   .stage::after{
     content:'';position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(115% 88% at 50% 46%, rgba(255,255,255,0) 52%, rgba(96,80,60,.16) 100%);
+    background:radial-gradient(115% 88% at 50% 46%, rgba(255,255,255,0) 52%, rgba(72,70,66,.14) 100%);
     mix-blend-mode:multiply;
   }
 
@@ -296,7 +296,7 @@
         <span class="brand-title">MY&nbsp;PLACE</span>
         <span class="tag">84A</span>
       </div>
-      <div class="brand-sub">전용 84.99㎡ · 13.5 × 9.81 m · 보유 가구 21점 3D 배치</div>
+      <div class="brand-sub">실제 집 사진 색감·형태 기준 · 84.99㎡ · 13.5 × 9.81 m · 가구 22점</div>
     </div>
     <div class="views" role="group" aria-label="시점 전환">
       <button data-view="3d" class="active" aria-pressed="true">전체 3D</button>
@@ -313,7 +313,7 @@
         <div class="row" id="pill2">예상 <b>0.0</b> CBM · 약 <b>0.0</b>톤</div>
       </div>
 
-      <div class="credit">3D·텍스처: Poly Haven (CC0), ambientCG (CC0)<br>소파: Khronos GlamVelvetSofa (CC BY 4.0, E. Chadwick / Wayfair)</div>
+      <div class="credit">재질: 실제 집 사진에서 추출한 색으로 절차 생성<br>환경광: Poly Haven (CC0)</div>
 
       <div class="rail">
         <button id="btnAdd" aria-label="가구 추가"><span class="ic">＋</span>가구</button>
@@ -441,7 +441,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 /* =========================================================
@@ -451,7 +450,7 @@ const PLAN_W = 13.50, PLAN_H = 9.81, WALL_H = 2.35;
 const OX = -PLAN_W / 2, OZ = -PLAN_H / 2;
 const D2R = Math.PI / 180;
 const EYE = 1.62;
-const STORAGE_KEY = 'myplace_84a_three_v1';
+const STORAGE_KEY = 'myplace_84a_three_v2';
 const clamp = THREE.MathUtils.clamp;
 
 const $ = (id) => document.getElementById(id);
@@ -471,7 +470,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
+renderer.toneMappingExposure = 1.02;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -496,10 +495,10 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xfdfbf6, 0xd2ccc2, 1.00);
+const hemi = new THREE.HemisphereLight(0xfbfbfa, 0xd6d2ca, 1.06);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xfff0d8, 3.35);
+const sun = new THREE.DirectionalLight(0xfff6ec, 3.05);
 sun.position.set(4.5, 8.5, 16.0);
 sun.target.position.set(0, 0, -1.5);
 sun.castShadow = true;
@@ -513,21 +512,21 @@ sun.shadow.radius = 1.9;
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
 
-const fill = new THREE.DirectionalLight(0xdfe9ff, 0.55);
+const fill = new THREE.DirectionalLight(0xe8eefb, 0.50);
 fill.position.set(-11, 7, -9);
 scene.add(fill);
 
 // 천장 반사를 흉내내는 위에서 아래로의 부드러운 빛 (그림자 없음)
-const bounce = new THREE.DirectionalLight(0xfff6ea, 0.42);
+const bounce = new THREE.DirectionalLight(0xfdf8f0, 0.44);
 bounce.position.set(1.5, 9, 2.0);
 bounce.target.position.set(0, 0, 0);
 scene.add(bounce, bounce.target);
 
-scene.add(new THREE.AmbientLight(0xf8f4ec, 0.3));
+scene.add(new THREE.AmbientLight(0xf9f8f5, 0.32));
 
-// 따뜻한 실내등 (그림자 없이 분위기만)
-[[3.2, 2.28, 1.4, 0xffeed8, 0.8], [3.0, 2.28, 5.6, 0xfff0de, 0.7], [-3.4, 2.28, 4.6, 0xffeddc, 0.6],
- [-2.6, 2.28, -2.0, 0xffead6, 0.6], [4.6, 2.28, -2.6, 0xffeeda, 0.5], [3.6, 2.28, -0.4, 0xffeeda, 0.5]
+// 중성 실내등 (4000K 느낌, 그림자 없이 분위기만)
+[[3.2, 2.28, 1.4, 0xfff6ea, 0.75], [3.0, 2.28, 5.6, 0xfff8f0, 0.7], [-3.4, 2.28, 4.6, 0xfff6ec, 0.6],
+ [-2.6, 2.28, -2.0, 0xfff4e8, 0.6], [4.6, 2.28, -2.6, 0xfff6ea, 0.5], [3.6, 2.28, -0.4, 0xfff6ea, 0.5]
 ].forEach(([x, y, z, c, i]) => {
   const p = new THREE.PointLight(c, i, 9, 2);
   p.position.set(x, y, z);
@@ -562,53 +561,230 @@ function canvasTexture(w, h, draw) {
   return t;
 }
 
-// 강마루 (오크 플랭크)
-const woodTex = canvasTexture(1024, 1024, (ctx, W, H) => {
-  const rows = 7, rh = H / rows;
-  ctx.fillStyle = '#c6a880'; ctx.fillRect(0, 0, W, H);
+/* ---------- 실제 집 사진에서 뽑은 색으로 만드는 절차적 텍스처 ---------- */
+
+// 1) 강마루 — 라이트 애쉬 / 그레이지. 채도 낮은 밝은 회갈색 원목 결 (사진 2378·2385)
+const floorTex = canvasTexture(1024, 1024, (ctx, W, H) => {
+  ctx.fillStyle = '#d3cdc4'; ctx.fillRect(0, 0, W, H);
+  const rows = 9, rh = H / rows;
   for (let r = 0; r < rows; r++) {
-    const l = 58 + rnd() * 9;               // lightness
-    const px = `hsl(${30 + rnd() * 5}, ${34 + rnd() * 8}%, ${l}%)`;
-    ctx.fillStyle = px;
-    ctx.fillRect(0, r * rh, W, rh - 1.5);
-    // 나뭇결
-    for (let g = 0; g < 44; g++) {
+    ctx.fillStyle = `hsl(${34 + rnd() * 7}, ${5 + rnd() * 4}%, ${79 + rnd() * 5}%)`;
+    ctx.fillRect(0, r * rh, W, rh - 1.2);
+    // 잔결 — 회색빛 실선
+    for (let g = 0; g < 26; g++) {
       const y = r * rh + rnd() * rh;
-      ctx.strokeStyle = `rgba(${96 + rnd() * 40},${66 + rnd() * 30},${38 + rnd() * 24},${0.05 + rnd() * 0.09})`;
-      ctx.lineWidth = 0.6 + rnd() * 1.5;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      for (let x = 0; x <= W; x += 64) ctx.lineTo(x, y + Math.sin((x / W) * 7 + rnd()) * 3.2 + (rnd() - 0.5) * 3);
+      ctx.strokeStyle = `rgba(148,140,127,${0.045 + rnd() * 0.075})`;
+      ctx.lineWidth = 0.5 + rnd() * 1.0;
+      ctx.beginPath(); ctx.moveTo(0, y);
+      for (let x = 0; x <= W; x += 96) ctx.lineTo(x, y + Math.sin(x / 130 + rnd() * 6) * 1.7 + (rnd() - 0.5) * 1.3);
       ctx.stroke();
     }
+    // 넓은 결 띠
+    for (let g = 0; g < 3; g++) {
+      const y = r * rh + rnd() * rh;
+      ctx.strokeStyle = `rgba(172,164,150,${0.10 + rnd() * 0.06})`;
+      ctx.lineWidth = 5 + rnd() * 7;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y + (rnd() - 0.5) * 8); ctx.stroke();
+    }
     // 마루 이음 (엇갈린 짧은 이음선)
-    ctx.strokeStyle = 'rgba(84,56,32,0.26)';
-    ctx.lineWidth = 2;
-    const off = (r % 2) * (W / 4);
+    ctx.strokeStyle = 'rgba(134,126,114,0.30)'; ctx.lineWidth = 1.4;
+    const off = (r % 2) * (W / 3);
     for (let k = 0; k < 2; k++) {
-      const x = off + k * (W / 2) + 90;
+      const x = (off + k * (W / 2) + 110) % W;
       ctx.beginPath(); ctx.moveTo(x, r * rh); ctx.lineTo(x, r * rh + rh); ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(78,52,30,0.22)';
-    ctx.fillRect(0, r * rh + rh - 1.6, W, 1.6);
+    ctx.fillStyle = 'rgba(122,114,103,0.22)';
+    ctx.fillRect(0, r * rh + rh - 1.2, W, 1.2);
   }
-  // 은은한 광택 얼룩
   const gr = ctx.createLinearGradient(0, 0, W, H);
-  gr.addColorStop(0, 'rgba(255,248,235,0.20)');
-  gr.addColorStop(0.5, 'rgba(255,255,255,0.05)');
-  gr.addColorStop(1, 'rgba(120,92,62,0.10)');
+  gr.addColorStop(0, 'rgba(255,255,255,0.16)');
+  gr.addColorStop(0.55, 'rgba(255,255,255,0.03)');
+  gr.addColorStop(1, 'rgba(160,152,140,0.07)');
   ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
 });
 
-// 욕실·세탁실 타일
+// 2) 거실 TV 아트월 — 라이트 그레이 대리석 대판 타일 (3열 × 2줄)
+const artTex = canvasTexture(1024, 1024, (ctx, W, H) => {
+  ctx.fillStyle = '#dbd8d2'; ctx.fillRect(0, 0, W, H);
+  const cols = 3, rows = 2, cw = W / cols, ch = H / rows;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    ctx.fillStyle = `hsl(${40 + rnd() * 8}, ${3 + rnd() * 3}%, ${84 + rnd() * 4}%)`;
+    ctx.fillRect(i * cw + 2, j * ch + 2, cw - 4, ch - 4);
+    // 구름 얼룩
+    for (let k = 0; k < 7; k++) {
+      const cx = i * cw + rnd() * cw, cy = j * ch + rnd() * ch, r = 30 + rnd() * 90;
+      const g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g2.addColorStop(0, `rgba(${178 + rnd() * 20},${176 + rnd() * 20},${170 + rnd() * 20},0.16)`);
+      g2.addColorStop(1, 'rgba(210,208,202,0)');
+      ctx.fillStyle = g2; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    // 가는 베인
+    for (let k = 0; k < 3; k++) {
+      let x = i * cw + rnd() * cw, y = j * ch;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      while (y < (j + 1) * ch) {
+        const nx = x + (rnd() - 0.5) * 70, ny = y + 34 + rnd() * 56;
+        ctx.quadraticCurveTo(x + (rnd() - 0.5) * 26, y + 22, nx, ny);
+        x = nx; y = ny;
+      }
+      ctx.strokeStyle = `rgba(150,146,138,${0.10 + rnd() * 0.10})`;
+      ctx.lineWidth = 0.7 + rnd() * 1.1; ctx.stroke();
+    }
+  }
+  // 줄눈
+  ctx.strokeStyle = 'rgba(120,116,109,0.5)'; ctx.lineWidth = 3;
+  for (let i = 0; i <= cols; i++) { ctx.beginPath(); ctx.moveTo(i * cw, 0); ctx.lineTo(i * cw, H); ctx.stroke(); }
+  for (let j = 0; j <= rows; j++) { ctx.beginPath(); ctx.moveTo(0, j * ch); ctx.lineTo(W, j * ch); ctx.stroke(); }
+});
+
+// 3) 주방 상판·백스플래시 — 그레이 베인 대리석
+const marbleTex = canvasTexture(512, 512, (ctx, W, H) => {
+  ctx.fillStyle = '#eae8e3'; ctx.fillRect(0, 0, W, H);
+  for (let k = 0; k < 22; k++) {
+    const cx = rnd() * W, cy = rnd() * H, r = 20 + rnd() * 80;
+    const g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g2.addColorStop(0, 'rgba(196,194,188,0.30)');
+    g2.addColorStop(1, 'rgba(230,228,223,0)');
+    ctx.fillStyle = g2; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  for (let k = 0; k < 10; k++) {
+    let x = rnd() * W, y = 0;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    while (y < H + 20) {
+      const nx = x + (rnd() - 0.5) * 120, ny = y + 40 + rnd() * 70;
+      ctx.quadraticCurveTo(x + (rnd() - 0.5) * 50, y + 30, nx, ny);
+      x = nx; y = ny;
+    }
+    ctx.strokeStyle = `rgba(146,144,138,${0.16 + rnd() * 0.14})`;
+    ctx.lineWidth = 1.0 + rnd() * 2.2; ctx.stroke();
+  }
+});
+
+// 4) 호두나무 결 — 안방 클래식 가구
+const walnutTex = canvasTexture(512, 512, (ctx, W, H) => {
+  ctx.fillStyle = '#6a4629'; ctx.fillRect(0, 0, W, H);
+  for (let k = 0; k < 60; k++) {
+    const x = rnd() * W;
+    ctx.strokeStyle = rnd() > 0.45 ? `rgba(58,34,16,${0.18 + rnd() * 0.3})` : `rgba(158,116,74,${0.12 + rnd() * 0.22})`;
+    ctx.lineWidth = 1 + rnd() * 5;
+    ctx.beginPath(); ctx.moveTo(x, 0);
+    for (let y = 0; y <= H; y += 40) ctx.lineTo(x + Math.sin(y / 55 + rnd() * 4) * 7, y);
+    ctx.stroke();
+  }
+  const g2 = ctx.createLinearGradient(0, 0, W, 0);
+  g2.addColorStop(0, 'rgba(255,220,180,0.10)');
+  g2.addColorStop(0.5, 'rgba(90,58,30,0.06)');
+  g2.addColorStop(1, 'rgba(255,220,180,0.08)');
+  ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+});
+
+// 5) 패브릭 린넨 결
+const linenTex = canvasTexture(256, 256, (ctx, W, H) => {
+  ctx.fillStyle = '#f6f4ee'; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < W; i += 3) {
+    ctx.fillStyle = `rgba(196,190,178,${0.10 + rnd() * 0.10})`;
+    ctx.fillRect(i, 0, 1, H);
+    ctx.fillRect(0, i, W, 1);
+  }
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${0.10 + rnd() * 0.25})`;
+    ctx.fillRect(rnd() * W, rnd() * H, 2, 2);
+  }
+});
+
+// 6) 가죽 결 (범프용)
+const leatherBump = (() => {
+  const t = canvasTexture(256, 256, (ctx, W, H) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5200; i++) {
+      const v = 110 + Math.floor(rnd() * 60);
+      ctx.fillStyle = `rgba(${v},${v},${v},0.5)`;
+      ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, 0.8 + rnd() * 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+})();
+
+// 7) 퀼팅(누빔) 패드
+function quiltTex(base, stitch) {
+  return canvasTexture(512, 512, (ctx, W, H) => {
+    ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 260; i++) {
+      const cx = rnd() * W, cy = rnd() * H, r = 12 + rnd() * 22;
+      const g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g2.addColorStop(0, rnd() > 0.5 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.05)');
+      g2.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g2; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    ctx.strokeStyle = stitch; ctx.lineWidth = 2.4;
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(Math.PI / 4);
+    for (let d = -W; d <= W; d += 58) {
+      ctx.beginPath(); ctx.moveTo(d, -H); ctx.lineTo(d, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-W, d); ctx.lineTo(W, d); ctx.stroke();
+    }
+    ctx.restore();
+  });
+}
+const quiltBlueTex = quiltTex('#8fb3c4', 'rgba(120,152,168,0.35)');
+const quiltMintTex = quiltTex('#d7e8dd', 'rgba(150,186,168,0.30)');
+const quiltYellowTex = quiltTex('#eee3ae', 'rgba(206,190,132,0.30)');
+
+// 8) 안방 이불 — 크림 바탕에 작은 꽃무늬
+const floralTex = canvasTexture(512, 512, (ctx, W, H) => {
+  ctx.fillStyle = '#f8f3e7'; ctx.fillRect(0, 0, W, H);
+  const petal = ['#c4553f', '#d17860', '#b8474f', '#d99a5a', '#c96a76'];
+  for (let i = 0; i < 90; i++) {
+    const x = rnd() * W, y = rnd() * H, s = 5 + rnd() * 8;
+    ctx.strokeStyle = 'rgba(110,128,86,0.5)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, y + s * 1.8); ctx.quadraticCurveTo(x + 4, y + s, x, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(120,140,94,0.55)';
+    ctx.beginPath(); ctx.ellipse(x + s * 0.8, y + s * 1.1, s * 0.55, s * 0.24, 0.6, 0, Math.PI * 2); ctx.fill();
+    const col = petal[Math.floor(rnd() * petal.length)];
+    for (let p = 0; p < 5; p++) {
+      const a = p / 5 * Math.PI * 2;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * s * 0.62, y + Math.sin(a) * s * 0.62, s * 0.44, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#ecc76b';
+    ctx.beginPath(); ctx.arc(x, y, s * 0.3, 0, Math.PI * 2); ctx.fill();
+  }
+});
+
+// 9) 체크 패턴 (아이방 패드)
+function checkTex(base, line) {
+  return canvasTexture(256, 256, (ctx, W, H) => {
+    ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = line;
+    for (let i = 0; i < W; i += 32) { ctx.fillRect(i, 0, 16, H); ctx.fillRect(0, i, W, 16); }
+  });
+}
+const checkMintTex = checkTex('#ffffff', 'rgba(150,196,172,0.45)');
+const checkYellowTex = checkTex('#fdf8e4', 'rgba(226,206,132,0.40)');
+
+// 10) 안방 커튼 — 화이트 격자무늬 (사진 2384)
+const curtainGridTex = canvasTexture(512, 512, (ctx, W, H) => {
+  ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(150,150,146,0.55)'; ctx.lineWidth = 1.6;
+  for (let i = 0; i <= W; i += 96) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+  }
+  for (let i = 0; i < 700; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${0.2 + rnd() * 0.3})`;
+    ctx.fillRect(rnd() * W, rnd() * H, 2, 2);
+  }
+});
+
+// 11) 욕실·세탁실 타일
 const tileTex = canvasTexture(512, 512, (ctx, W, H) => {
-  ctx.fillStyle = '#e4e6e6'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#e4e5e3'; ctx.fillRect(0, 0, W, H);
   const n = 4, s = W / n;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    ctx.fillStyle = `hsl(${200 + rnd() * 8}, ${4 + rnd() * 4}%, ${89 + rnd() * 5}%)`;
+    ctx.fillStyle = `hsl(${40 + rnd() * 8}, ${3 + rnd() * 3}%, ${88 + rnd() * 5}%)`;
     ctx.fillRect(i * s + 2, j * s + 2, s - 4, s - 4);
   }
-  ctx.strokeStyle = 'rgba(150,156,158,0.55)'; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(158,158,152,0.5)'; ctx.lineWidth = 2.5;
   for (let i = 0; i <= n; i++) {
     ctx.beginPath(); ctx.moveTo(i * s, 0); ctx.lineTo(i * s, H); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, i * s); ctx.lineTo(W, i * s); ctx.stroke();
@@ -626,33 +802,43 @@ const blobTex = canvasTexture(128, 128, (ctx, W, H) => {
 });
 
 const MAT = {
-  wall:      new THREE.MeshStandardMaterial({ color: 0xfffdf8, roughness: 0.95 }),
-  wallTrim:  new THREE.MeshStandardMaterial({ color: 0xf0ebe1, roughness: 0.85 }),
-  slab:      new THREE.MeshStandardMaterial({ color: 0xded8ce, roughness: 0.9 }),
-  floorWood: new THREE.MeshPhysicalMaterial({ map: woodTex, roughness: 0.42, metalness: 0.0, clearcoat: 0.30, clearcoatRoughness: 0.6, envMapIntensity: 0.28 }),
-  floorTile: new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.28, metalness: 0.02, envMapIntensity: 0.6 }),
-  glass:     new THREE.MeshPhysicalMaterial({ color: 0xc4dcea, transparent: true, opacity: 0.2, roughness: 0.04, metalness: 0.0, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false }),
-  frame:     new THREE.MeshStandardMaterial({ color: 0xe4dfd4, roughness: 0.5, metalness: 0.15 }),
-  chrome:    new THREE.MeshStandardMaterial({ color: 0xd8dbdd, roughness: 0.18, metalness: 1.0, envMapIntensity: 1.4 }),
-  steel:     new THREE.MeshStandardMaterial({ color: 0xa9aeb2, roughness: 0.35, metalness: 0.9, envMapIntensity: 1.1 }),
-  brass:     new THREE.MeshStandardMaterial({ color: 0xc9a15c, roughness: 0.3, metalness: 1.0, envMapIntensity: 1.3 }),
-  mirror:    new THREE.MeshStandardMaterial({ color: 0xdbe6ec, roughness: 0.045, metalness: 1.0, envMapIntensity: 1.5 }),
-  screen:    new THREE.MeshStandardMaterial({ color: 0x0a0d10, roughness: 0.11, metalness: 0.55, emissive: 0x0b141b, emissiveIntensity: 0.9, envMapIntensity: 1.2 }),
-  black:     new THREE.MeshStandardMaterial({ color: 0x1c1c1f, roughness: 0.55 }),
-  white:     new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.55 }),
-  melamine:  new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.38, envMapIntensity: 0.8 }),
-  carcass:   new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.6 }),
-  counter:   new THREE.MeshPhysicalMaterial({ color: 0xf0ece3, roughness: 0.24, metalness: 0.04, envMapIntensity: 1.0, clearcoat: 0.6, clearcoatRoughness: 0.18 }),
-  stone:     new THREE.MeshPhysicalMaterial({ color: 0xdedbd3, roughness: 0.25, metalness: 0.05, envMapIntensity: 0.9, clearcoat: 0.5, clearcoatRoughness: 0.22 }),
-  fabricGrey:new THREE.MeshStandardMaterial({ color: 0xb9b3a8, roughness: 0.98 }),
-  darkWood:  new THREE.MeshStandardMaterial({ color: 0x533726, roughness: 0.45, envMapIntensity: 0.7 }),
-  oak:       new THREE.MeshStandardMaterial({ color: 0xb08a5d, roughness: 0.52, envMapIntensity: 0.6 }),
+  wall:      new THREE.MeshStandardMaterial({ color: 0xe7e4de, roughness: 0.96 }),
+  wallKids:  new THREE.MeshStandardMaterial({ color: 0xdedbd6, roughness: 0.96 }),
+  wallTrim:  new THREE.MeshStandardMaterial({ color: 0xdedad2, roughness: 0.82 }),
+  slab:      new THREE.MeshStandardMaterial({ color: 0xd7d3cc, roughness: 0.9 }),
+  ceiling:   new THREE.MeshStandardMaterial({ color: 0xf6f4f0, roughness: 0.97 }),
+  floorWood: new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.48, metalness: 0.0, clearcoat: 0.22, clearcoatRoughness: 0.5, envMapIntensity: 0.30 }),
+  floorTile: new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.26, metalness: 0.02, envMapIntensity: 0.55 }),
+  artWall:   new THREE.MeshPhysicalMaterial({ map: artTex, roughness: 0.26, metalness: 0.03, clearcoat: 0.35, clearcoatRoughness: 0.22, envMapIntensity: 0.85 }),
+  glass:     new THREE.MeshPhysicalMaterial({ color: 0xdfe9ee, transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.0, envMapIntensity: 1.5, side: THREE.DoubleSide, depthWrite: false }),
+  frame:     new THREE.MeshStandardMaterial({ color: 0xf1f0ec, roughness: 0.55, metalness: 0.05 }),
+  chrome:    new THREE.MeshStandardMaterial({ color: 0xdadcdd, roughness: 0.16, metalness: 1.0, envMapIntensity: 1.4 }),
+  steel:     new THREE.MeshStandardMaterial({ color: 0xb2b6b8, roughness: 0.32, metalness: 0.92, envMapIntensity: 1.1 }),
+  brass:     new THREE.MeshStandardMaterial({ color: 0xbd9257, roughness: 0.34, metalness: 1.0, envMapIntensity: 1.2 }),
+  mirror:    new THREE.MeshStandardMaterial({ color: 0xdde7ec, roughness: 0.04, metalness: 1.0, envMapIntensity: 1.6 }),
+  screen:    new THREE.MeshStandardMaterial({ color: 0x090b0e, roughness: 0.09, metalness: 0.55, emissive: 0x0a1118, emissiveIntensity: 0.8, envMapIntensity: 1.2 }),
+  black:     new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.55 }),
+  blackMetal:new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: 0.38, metalness: 0.7, envMapIntensity: 0.8 }),
+  white:     new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.55 }),
+  melamine:  new THREE.MeshStandardMaterial({ color: 0xd6d3cc, roughness: 0.42, envMapIntensity: 0.5 }),
+  melamineUp:new THREE.MeshStandardMaterial({ color: 0xf1efea, roughness: 0.40, envMapIntensity: 0.5 }),
+  carcass:   new THREE.MeshStandardMaterial({ color: 0xd2cfc7, roughness: 0.62 }),
+  counter:   new THREE.MeshPhysicalMaterial({ map: marbleTex, roughness: 0.22, metalness: 0.03, envMapIntensity: 0.9, clearcoat: 0.55, clearcoatRoughness: 0.16 }),
+  stone:     new THREE.MeshPhysicalMaterial({ map: marbleTex, color: 0xf2f1ee, roughness: 0.28, metalness: 0.04, envMapIntensity: 0.7, clearcoat: 0.4, clearcoatRoughness: 0.22 }),
+  ceramic:   new THREE.MeshPhysicalMaterial({ color: 0xefeee9, roughness: 0.17, metalness: 0.0, clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.8 }),
+  walnut:    new THREE.MeshStandardMaterial({ map: walnutTex, color: 0xffffff, roughness: 0.46, envMapIntensity: 0.45 }),
+  walnutDark:new THREE.MeshStandardMaterial({ map: walnutTex, color: 0xd8c3ae, roughness: 0.44, envMapIntensity: 0.45 }),
+  fabricGrey:new THREE.MeshStandardMaterial({ color: 0xbdb8ae, roughness: 0.98 }),
+  darkWood:  new THREE.MeshStandardMaterial({ color: 0x5c3d26, roughness: 0.46, envMapIntensity: 0.6 }),
+  oak:       new THREE.MeshStandardMaterial({ color: 0xd3cabb, roughness: 0.50, envMapIntensity: 0.35 }),
+  cream:     new THREE.MeshStandardMaterial({ color: 0xded8cd, roughness: 0.42, envMapIntensity: 0.4 }),
+  charcoal:  new THREE.MeshStandardMaterial({ color: 0x32353a, roughness: 0.55, metalness: 0.02, envMapIntensity: 0.25 }),
   book1:     new THREE.MeshStandardMaterial({ color: 0x9c6a4e, roughness: 0.85 }),
   book2:     new THREE.MeshStandardMaterial({ color: 0x6f7f79, roughness: 0.85 }),
   book3:     new THREE.MeshStandardMaterial({ color: 0xd6cbb5, roughness: 0.85 }),
   book4:     new THREE.MeshStandardMaterial({ color: 0x4c5566, roughness: 0.85 }),
-  leaf:      new THREE.MeshStandardMaterial({ color: 0x50694b, roughness: 0.8 }),
-  pot:       new THREE.MeshStandardMaterial({ color: 0xcfc3b2, roughness: 0.75 })
+  leaf:      new THREE.MeshStandardMaterial({ color: 0x5a7152, roughness: 0.8 }),
+  pot:       new THREE.MeshStandardMaterial({ color: 0xd4c8b7, roughness: 0.75 })
 };
 
 // 반사 환경(PMREM)이 모든 면을 균일하게 밝히지 않도록 재질별 세기 정리
@@ -686,191 +872,63 @@ const _linenCache = new Map();
 function linenMat(hex) {
   const key = hex || '#f8f6f1';
   if (_linenCache.has(key)) return _linenCache.get(key);
-  let m;
-  if (TEX.linen && TEX.linen.d) {
-    m = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(key),
-      map: rep(TEX.linen.d, 1.6, 1.6),
-      normalMap: rep(TEX.linen.n, 1.6, 1.6),
-      roughnessMap: rep(TEX.linen.a, 1.6, 1.6),
-      roughness: 1.0, metalness: 0.0, envMapIntensity: 0.35
-    });
-  } else {
-    m = colorMat(key, { roughness: 0.94 });
-  }
+  const m = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(key),
+    map: linenTex.clone(),
+    roughness: 0.96, metalness: 0.0, envMapIntensity: 0.25
+  });
+  m.map.needsUpdate = true;
+  m.map.wrapS = m.map.wrapT = THREE.RepeatWrapping;
+  m.map.repeat.set(2.4, 2.4);
   _linenCache.set(key, m);
   return m;
 }
 
+// 가죽(소파·식탁의자) — 색만 바꿔 쓰는 재질
+const _leatherCache = new Map();
+function leatherMat(hex) {
+  const key = hex || '#647a8d';
+  if (_leatherCache.has(key)) return _leatherCache.get(key);
+  const m = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(key), roughness: 0.56, metalness: 0.02,
+    bumpMap: leatherBump, bumpScale: 0.0035, envMapIntensity: 0.38
+  });
+  _leatherCache.set(key, m);
+  return m;
+}
+
+// 누빔·꽃무늬·체크 원단
+function fabricFrom(tex, hex, rough) {
+  const m = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(hex || '#ffffff'), map: tex, roughness: rough === undefined ? 0.94 : rough,
+    metalness: 0.0, envMapIntensity: 0.2
+  });
+  return m;
+}
+
 /* =========================================================
-   2-b. 실사 PBR 텍스처 · .glb 가구 · HDRI 로드
+   2-b. 실내 환경광(HDRI) 로드 — 외부 .glb 가구는 쓰지 않는다
    ========================================================= */
-const TEX = {};            // 로드된 실사 텍스처
-const GLB = {};            // 로드된 .glb 템플릿(원본 씬)
-
-// 모델별 배치 규칙: fit = exact(실측 치수에 정확히) / soft(과도한 찌그러짐 방지) / uniform(비율 유지)
-const GLB_SPEC = {
-  sofa_velvet:  { file: 'models/sofa_velvet.glb',  ry: 0,            fit: 'soft', maxStretch: 1.22 },
-  coffee_table: { file: 'models/coffee_table.glb', ry: Math.PI / 2,  fit: 'exact' },
-  dining_table: { file: 'models/dining_table.glb', ry: 0,            fit: 'exact' },
-  dining_chair: { file: 'models/dining_chair.glb', ry: Math.PI,      fit: 'uniform' },
-  sideboard:    { file: 'models/sideboard.glb',    ry: 0,            fit: 'exact' },
-  drawer:       { file: 'models/drawer.glb',       ry: 0,            fit: 'exact' },
-  side_table:   { file: 'models/side_table.glb',   ry: 0,            fit: 'exact' },
-  bookshelf:    { file: 'models/bookshelf.glb',    ry: 0,            fit: 'exact' },
-  bed_antique:  { file: 'models/bed_antique.glb',  ry: 0,            fit: 'soft', maxStretch: 1.15 },
-  pendant:      { file: 'models/pendant.glb',      ry: 0,            fit: 'uniform' }
-};
-
-// 카탈로그 종류별 기본 모델 (없으면 절차적 PBR 메시 폴백)
-const MODEL_FOR_KIND = {
-  couch: 'sofa_velvet',
-  table: 'coffee_table',
-  tv: 'sideboard',
-  dining: 'dining_table',
-  desk: 'dining_table',
-  bookshelf: 'bookshelf',
-  bed: 'bed_antique',
-  drawer: 'drawer'
-};
-
+/* =========================================================
+   2-b. 실내 환경광(HDRI) 로드 — 외부 .glb 가구는 쓰지 않는다
+   ========================================================= */
 const loadingManager = new THREE.LoadingManager();
 function setBootMsg(t) { const el = $('bootMsg'); if (el) el.textContent = t; }
-loadingManager.onProgress = (url, loaded, total) => setBootMsg(`실사 재질·가구 불러오는 중… ${loaded}/${total}`);
+loadingManager.onProgress = (url, loaded, total) => setBootMsg(`실내 환경광 준비 중… ${loaded}/${total}`);
 
-const texLoader = new THREE.TextureLoader(loadingManager);
-const gltfLoader = new GLTFLoader(loadingManager);
 const hdrLoader = new RGBELoader(loadingManager);
 
-async function loadTexture(url, srgb) {
-  try {
-    const t = await texLoader.loadAsync(url);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    t.anisotropy = maxAniso;
-    return t;
-  } catch (e) {
-    console.warn('텍스처 로드 실패', url, e);
-    return null;
-  }
-}
-function rep(tex, x, y) {
-  if (!tex) return null;
-  const t = tex.clone();
-  t.needsUpdate = true;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(x, y);
-  return t;
-}
-
 async function loadAssets() {
-  setBootMsg('실사 재질을 불러오는 중…');
-  const P = 'textures/';
-  const [floorD, floorN, floorA, wallD, wallN, wallA,
-         rugD, rugN, rugA, linD, linN, linA,
-         woodD, woodN, woodA, marD, marN, marR] = await Promise.all([
-    loadTexture(P + 'floor/diffuse.jpg', true), loadTexture(P + 'floor/normal.jpg'), loadTexture(P + 'floor/arm.jpg'),
-    loadTexture(P + 'wall/diffuse.jpg', true), loadTexture(P + 'wall/normal.jpg'), loadTexture(P + 'wall/arm.jpg'),
-    loadTexture(P + 'rug/diffuse.jpg', true), loadTexture(P + 'rug/normal.jpg'), loadTexture(P + 'rug/arm.jpg'),
-    loadTexture(P + 'linen/diffuse.jpg', true), loadTexture(P + 'linen/normal.jpg'), loadTexture(P + 'linen/arm.jpg'),
-    loadTexture(P + 'wood/diffuse.jpg', true), loadTexture(P + 'wood/normal.jpg'), loadTexture(P + 'wood/arm.jpg'),
-    loadTexture(P + 'marble/diffuse.jpg', true), loadTexture(P + 'marble/normal.jpg'), loadTexture(P + 'marble/roughness.jpg')
-  ]);
-  TEX.floor = { d: floorD, n: floorN, a: floorA };
-  TEX.wall = { d: wallD, n: wallN, a: wallA };
-  TEX.rug = { d: rugD, n: rugN, a: rugA };
-  TEX.linen = { d: linD, n: linN, a: linA };
-  TEX.wood = { d: woodD, n: woodN, a: woodA };
-  TEX.marble = { d: marD, n: marN, a: marR };
-
-  setBootMsg('실사 가구 모델(.glb)을 불러오는 중…');
-  await Promise.all(Object.keys(GLB_SPEC).map(async (key) => {
-    try {
-      const gltf = await gltfLoader.loadAsync(GLB_SPEC[key].file);
-      GLB[key] = gltf.scene;
-    } catch (e) {
-      console.warn('.glb 로드 실패 — 절차적 메시로 대체:', key, e);
-    }
-  }));
-
-  setBootMsg('실내 환경광(HDRI)을 반사시키는 중…');
+  setBootMsg('실내 환경광을 반사시키는 중…');
   try {
     const hdr = await hdrLoader.loadAsync('hdri/room_1k.hdr');
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const rt = pmrem.fromEquirectangular(hdr);
     scene.environment = rt.texture;
-    TEX.env = rt.texture;
     hdr.dispose();
   } catch (e) {
     console.warn('HDRI 로드 실패 — RoomEnvironment 유지', e);
   }
-
-  applyTextures();
-}
-
-function applyTextures() {
-  const { floor, wall, wood, marble } = TEX;
-  // 강마루 — 오크 결 + 노멀 + 러프니스(ARM G)
-  if (floor && floor.d) {
-    MAT.floorWood.map = floor.d;
-    MAT.floorWood.normalMap = rep(floor.n, 1, 1);
-    MAT.floorWood.normalScale.set(0.85, 0.85);
-    MAT.floorWood.roughnessMap = rep(floor.a, 1, 1);
-    MAT.floorWood.roughness = 1.0;
-    MAT.floorWood.clearcoat = 0.34;
-    MAT.floorWood.clearcoatRoughness = 0.42;
-    MAT.floorWood.envMapIntensity = 0.42;
-    MAT.floorWood.needsUpdate = true;
-  }
-  // 벽 — 무광 페인트 결
-  if (wall && wall.d) {
-    MAT.wall.map = rep(wall.d, 3, 2);
-    MAT.wall.normalMap = rep(wall.n, 3, 2);
-    MAT.wall.normalScale.set(0.35, 0.35);
-    MAT.wall.roughnessMap = rep(wall.a, 3, 2);
-    MAT.wall.roughness = 1.0;
-    MAT.wall.needsUpdate = true;
-  }
-  // 주방 대리석 상판 — 베인 + 광택
-  if (marble && marble.d) {
-    for (const key of ['counter', 'stone']) {
-      const m = MAT[key];
-      if (!m) continue;
-      m.map = rep(marble.d, 1, 1);
-      m.normalMap = rep(marble.n, 1, 1);
-      m.normalScale.set(0.5, 0.5);
-      m.roughnessMap = rep(marble.roughness, 1, 1);
-      m.roughness = 1.0;
-      m.envMapIntensity = 1.05;
-      m.needsUpdate = true;
-    }
-  }
-  // 원목 가구 결
-  if (wood && wood.d) {
-    MAT.oak.map = rep(wood.d, 1, 1);
-    MAT.oak.normalMap = rep(wood.n, 1, 1);
-    MAT.oak.roughnessMap = rep(wood.a, 1, 1);
-    MAT.oak.color.set(0xffffff);
-    MAT.oak.roughness = 0.95;
-    MAT.oak.envMapIntensity = 0.5;
-    MAT.oak.needsUpdate = true;
-  }
-  // 침구 린넨
-  if (TEX.linen && TEX.linen.d) {
-    MAT.linen = new THREE.MeshStandardMaterial({
-      map: rep(TEX.linen.d, 1.6, 1.6),
-      normalMap: rep(TEX.linen.n, 1.6, 1.6),
-      roughnessMap: rep(TEX.linen.a, 1.6, 1.6),
-      roughness: 1.0, metalness: 0.0, envMapIntensity: 0.35
-    });
-  }
-  // 거울 도어 — HDRI 반사
-  MAT.mirror.envMapIntensity = 2.1;
-  MAT.mirror.roughness = 0.03;
-  MAT.mirror.needsUpdate = true;
-  MAT.glass.envMapIntensity = 1.8;
-  MAT.chrome.envMapIntensity = 1.7;
-  MAT.steel.envMapIntensity = 1.4;
 }
 
 /* =========================================================
@@ -966,481 +1024,568 @@ const DOORS = [
 ];
 
 const CATALOG = [
-  { kind: 'couch',    icon: '🛋️', name: '카우치 소파',      w: 3150, d: 1550, h: 820,  col: '#6f8494' },
-  { kind: 'table',    icon: '🪵', name: '거실 테이블',      w: 1400, d: 800,  h: 420,  col: '#c9a97c' },
-  { kind: 'tv',       icon: '📺', name: 'TV 거실장',        w: 2400, d: 450,  h: 520,  col: '#e0d8c8' },
-  { kind: 'purifier', icon: '🌀', name: '공기청정기',       w: 380,  d: 380,  h: 1050, col: '#f3f4f2' },
-  { kind: 'dining',   icon: '🍽️', name: '6인 식탁',         w: 1850, d: 900,  h: 750,  col: '#f0eee8' },
-  { kind: 'standby',  icon: '🖥️', name: '스탠바이미',       w: 600,  d: 420,  h: 1250, col: '#eae6de' },
-  { kind: 'fridge',   icon: '🧊', name: '4도어 냉장고',     w: 1820, d: 720,  h: 1850, col: '#f4f3ef' },
-  { kind: 'washer',   icon: '🧺', name: '세탁·건조기',      w: 700,  d: 800,  h: 1900, col: '#eaeef0' },
-  { kind: 'bed',      icon: '🛏️', name: '킹 침대',          w: 1800, d: 2150, h: 1150, col: '#5f3b26', padCol: '#8fb4ba', antique: true },
-  { kind: 'bed',      icon: '🛌', name: '싱글 침대',        w: 1100, d: 2000, h: 900,  col: '#eceae4', padCol: '#c3d6cc' },
-  { kind: 'wardrobe', icon: '🚪', name: '붙박이장',         w: 1800, d: 600,  h: 2200, col: '#f4f3ef', panels: 4 },
-  { kind: 'drawer',   icon: '🗄️', name: '서랍장',           w: 950,  d: 500,  h: 1200, col: '#6b432b' },
-  { kind: 'desk',     icon: '📚', name: '책상',             w: 1400, d: 700,  h: 740,  col: '#f1efe9' },
-  { kind: 'bookshelf',icon: '📖', name: '책장',             w: 1600, d: 350,  h: 950,  col: '#f2f1ec' },
+  { kind: 'couch',    icon: '🛋️', name: '가죽 L자 소파',    w: 3150, d: 1550, h: 820,  col: '#647a8d' },
+  { kind: 'table',    icon: '🪵', name: '애쉬 거실 테이블',  w: 1600, d: 800,  h: 420 },
+  { kind: 'tv',       icon: '📺', name: '크림 TV 거실장',    w: 2400, d: 450,  h: 520 },
+  { kind: 'purifier', icon: '🌀', name: '공기청정기',       w: 380,  d: 380,  h: 1050 },
+  { kind: 'dining',   icon: '🍽️', name: '세라믹 6인 식탁',   w: 1900, d: 950,  h: 750 },
+  { kind: 'fridge',   icon: '🧊', name: '4도어 냉장고',     w: 1820, d: 720,  h: 1850 },
+  { kind: 'washer',   icon: '🧺', name: '세탁·건조기',      w: 700,  d: 800,  h: 1900 },
+  { kind: 'bed',      icon: '🛏️', name: '클래식 월넛 침대',  w: 1800, d: 2150, h: 1150, style: 'classic' },
+  { kind: 'bed',      icon: '🛌', name: '화이트 싱글 침대',  w: 1100, d: 2000, h: 950,  pattern: 'checkMint' },
+  { kind: 'wardrobe', icon: '🚪', name: '화이트 붙박이장',   w: 1800, d: 600,  h: 2250, panels: 4 },
+  { kind: 'drawer',   icon: '🗄️', name: '월넛 서랍장',       w: 950,  d: 500,  h: 1200 },
+  { kind: 'drawer',   icon: '🪑', name: '클래식 협탁',       w: 500,  d: 420,  h: 620 },
+  { kind: 'desk',     icon: '📚', name: '화이트 책상',       w: 1300, d: 600,  h: 740 },
+  { kind: 'bookshelf',icon: '📖', name: '화이트 낮은 책장',  w: 1500, d: 350,  h: 1000 },
+  { kind: 'study',    icon: '🖥️', name: '전면 책상+책장',    w: 2600, d: 450,  h: 2150 },
+  { kind: 'mirror',   icon: '🪞', name: '아치 전신거울',     w: 620,  d: 140,  h: 1750 },
+  { kind: 'lamp',     icon: '💡', name: '돔 플로어 스탠드',  w: 480,  d: 480,  h: 1680 },
+  { kind: 'guitar',   icon: '🎸', name: '통기타',           w: 420,  d: 220,  h: 1050 },
+  { kind: 'console',  icon: '🕰️', name: '엔틱 콘솔',         w: 1000, d: 380,  h: 780 },
   { kind: 'custom',   icon: '📏', name: '직접 입력',        w: 1200, d: 600,  h: 750,  col: '#bf6239' }
 ];
 
+/* 실제 집 사진 24장 기준 배치 — 거실 · 주방/식당 · 안방 · 건우방 · 윤아방 */
 const DEFAULT_ITEMS = [
-  // 거실
-  { id: 1,  kind: 'couch',    name: 'L자 카우치 소파',   w: 3150, d: 1550, h: 820,  x: 3750,  y: 6100, rot: 90, col: '#6f8494' },
-  { id: 2,  kind: 'table',    name: '원목 거실 테이블',  w: 1400, d: 800,  h: 420,  x: 5250,  y: 6900, rot: 90, col: '#c9a97c' },
-  { id: 3,  kind: 'tv',       name: '5도어 TV장',        w: 2400, d: 450,  h: 520,  x: 7220,  y: 6400, rot: 270, col: '#e0d8c8' },
-  { id: 20, kind: 'purifier', name: '공기청정기',        w: 380,  d: 380,  h: 1050, x: 7220,  y: 5850, rot: 0,  col: '#f3f4f2' },
-  // 주방 · 알파
-  { id: 4,  kind: 'dining',   name: '화이트 6인 식탁',   w: 1850, d: 900,  h: 750,  x: 4650,  y: 3150, rot: 0,  col: '#f0eee8' },
-  { id: 21, kind: 'standby',  name: '스탠바이미',        w: 600,  d: 420,  h: 1250, x: 6650,  y: 3150, rot: 0,  col: '#eae6de' },
-  { id: 5,  kind: 'fridge',   name: '비스포크 4도어',    w: 1820, d: 720,  h: 1850, x: 7320,  y: 450,  rot: 270, col: '#f4f3ef' },
-  { id: 6,  kind: 'washer',   name: '세탁·건조기',       w: 700,  d: 800,  h: 1900, x: 1950,  y: 250,  rot: 0,  col: '#eaeef0' },
-  // 안방 · 드레스룸
-  { id: 7,  kind: 'bed',      name: '엔틱 킹 침대',      w: 1800, d: 2150, h: 1150, x: 200,   y: 5600, rot: 90, col: '#5f3b26', padCol: '#8fb4ba', antique: true },
-  { id: 8,  kind: 'drawer',   name: '엔틱 협탁',         w: 550,  d: 450,  h: 600,  x: 200,   y: 7550, rot: 0,  col: '#5f3b26' },
-  { id: 9,  kind: 'wardrobe', name: '안방 붙박이장',     w: 3000, d: 620,  h: 2200, x: 450,   y: 4680, rot: 0,  col: '#f4f3ef', panels: 6, mirrorIdx: 4 },
-  { id: 10, kind: 'drawer',   name: '엔틱 5단 서랍장',   w: 950,  d: 500,  h: 1200, x: 2550,  y: 4700, rot: 0,  col: '#6b432b' },
-  { id: 11, kind: 'drawer',   name: '드레스룸 서랍장',   w: 1200, d: 500,  h: 850,  x: 1150,  y: 700,  rot: 270, col: '#5f3b26', model: 'drawer' },
-  // 복도
-  { id: 12, kind: 'table',    name: '엔틱 콘솔',         w: 1000, d: 380,  h: 780,  x: 8100,  y: 3400, rot: 0,  col: '#6b432b', model: 'none' },
-  // 침실2
-  { id: 13, kind: 'bed',      name: '침실2 화이트 침대', w: 1100, d: 2000, h: 900,  x: 9300,  y: 7700, rot: 0,  col: '#eceae4', padCol: '#ecd9a2' },
-  { id: 14, kind: 'desk',     name: '침실2 책상',        w: 1200, d: 650,  h: 740,  x: 7900,  y: 8950, rot: 0,  col: '#f1efe9' },
-  { id: 15, kind: 'bookshelf',name: '화이트 3단 책장',   w: 1600, d: 350,  h: 950,  x: 7900,  y: 6900, rot: 90, col: '#f2f1ec' },
-  // 침실3
-  { id: 16, kind: 'bed',      name: '침실3 싱글침대',    w: 1100, d: 2000, h: 900,  x: 10650, y: 7650, rot: 0,  col: '#e9e9e4', padCol: '#c3d6cc' },
-  { id: 17, kind: 'wardrobe', name: '침실3 붙박이장',    w: 1800, d: 600,  h: 2200, x: 10650, y: 6000, rot: 0,  col: '#f1f1ed', panels: 4 },
-  { id: 18, kind: 'bookshelf',name: '전면 책장세트',     w: 2600, d: 450,  h: 2150, x: 12900, y: 6850, rot: 270, col: '#f2f2ee', tall: true },
-  { id: 19, kind: 'desk',     name: '침실3 책상',        w: 1400, d: 750,  h: 740,  x: 12150, y: 7800, rot: 270, col: '#f0efec' }
+  // 거실 (사진 2377·2378)
+  { id: 1,  kind: 'couch',    name: '그레이블루 가죽 L자 카우치', w: 3150, d: 1550, h: 820,  x: 3700, y: 6000, rot: 90,  col: '#647a8d' },
+  { id: 2,  kind: 'table',    name: '애쉬 원목 거실 테이블',     w: 1600, d: 800,  h: 420,  x: 5500, y: 6850, rot: 90 },
+  { id: 3,  kind: 'tv',       name: '크림 5도어 TV 거실장',      w: 2400, d: 450,  h: 520,  x: 7300, y: 6350, rot: 270 },
+  { id: 4,  kind: 'purifier', name: '공기청정기',               w: 380,  d: 380,  h: 1050, x: 7330, y: 5760, rot: 0 },
+  { id: 5,  kind: 'lamp',     name: '돔 플로어 스탠드',         w: 480,  d: 480,  h: 1680, x: 7100, y: 9200, rot: 0 },
+  // 주방 · 식당 (사진 2376·2379)
+  { id: 6,  kind: 'dining',   name: '화이트 세라믹 6인 식탁',   w: 1900, d: 950,  h: 750,  x: 4550, y: 3050, rot: 0 },
+  { id: 7,  kind: 'fridge',   name: '비스포크 4도어 냉장고',    w: 1820, d: 720,  h: 1850, x: 8000, y: 200,  rot: 0 },
+  { id: 8,  kind: 'washer',   name: '세탁·건조기',             w: 700,  d: 800,  h: 1900, x: 1950, y: 250,  rot: 0 },
+  // 안방 · 드레스룸 (사진 2380·2381·2384·2387)
+  { id: 9,  kind: 'bed',      name: '클래식 월넛 킹 침대',      w: 1800, d: 2150, h: 1150, x: 180,  y: 5450, rot: 90, style: 'classic' },
+  { id: 10, kind: 'drawer',   name: '클래식 월넛 협탁',         w: 500,  d: 420,  h: 620,  x: 120,  y: 4980, rot: 0 },
+  { id: 11, kind: 'drawer',   name: '월넛 5단 서랍장',          w: 950,  d: 500,  h: 1200, x: 3050, y: 6200, rot: 270 },
+  { id: 12, kind: 'wardrobe', name: '안방 화이트 붙박이장',     w: 2800, d: 620,  h: 2250, x: 350,  y: 7550, rot: 0, panels: 6, mirrorIdx: 3 },
+  { id: 13, kind: 'drawer',   name: '드레스룸 월넛 서랍장',     w: 1200, d: 500,  h: 850,  x: 1150, y: 700,  rot: 270 },
+  // 복도 (사진 2371)
+  { id: 14, kind: 'console',  name: '엔틱 콘솔',               w: 1000, d: 380,  h: 780,  x: 7900, y: 3400, rot: 0 },
+  // 건우방 (사진 2367·2368·2369·2370)
+  { id: 15, kind: 'bed',      name: '화이트 싱글 침대 (민트체크)', w: 1100, d: 2000, h: 950, x: 9300, y: 7600, rot: 0, pattern: 'checkMint' },
+  { id: 16, kind: 'study',    name: '올화이트 책상+책장 세트',   w: 2600, d: 450,  h: 2150, x: 7900, y: 6000, rot: 0 },
+  { id: 17, kind: 'wardrobe', name: '건우방 화이트 붙박이장',   w: 1600, d: 600,  h: 2250, x: 7850, y: 7300, rot: 270, panels: 4 },
+  { id: 18, kind: 'guitar',   name: '통기타',                  w: 420,  d: 220,  h: 1050, x: 8000, y: 9100, rot: 0 },
+  // 윤아방 (사진 2372·2373)
+  { id: 19, kind: 'bed',      name: '화이트 싱글 침대 (연노랑)',  w: 1100, d: 2000, h: 950, x: 12250, y: 7600, rot: 0, pattern: 'checkYellow' },
+  { id: 20, kind: 'desk',     name: '화이트 책상',              w: 1300, d: 600,  h: 740,  x: 10850, y: 6050, rot: 0 },
+  { id: 21, kind: 'bookshelf',name: '화이트 낮은 책장',         w: 1500, d: 350,  h: 1000, x: 10600, y: 6900, rot: 270 },
+  { id: 22, kind: 'mirror',   name: '아치형 전신거울',          w: 620,  d: 140,  h: 1750, x: 10600, y: 9050, rot: 270 }
 ];
 
 /* =========================================================
-   5. 가구 빌더
+   5. 가구 빌더 — 실제 집 사진 24장의 형태·색·마감을 그대로
    ========================================================= */
 function footprint(it) {
   const swap = Math.abs(it.rot % 180) === 90;
   return swap ? { w: it.d / 1000, d: it.w / 1000 } : { w: it.w / 1000, d: it.d / 1000 };
 }
 
+/* ---------- 공용 부품 ---------- */
+
+// 아이방 회전의자 (사진 2368·2373: 흰 프레임 + 회색 시트)
+function swivelChair(parent, x, z, ry, seatCol, withArms) {
+  const c = new THREE.Group();
+  c.position.set(x, 0, z); c.rotation.y = ry || 0;
+  parent.add(c);
+  const seat = colorMat(seatCol || '#8d9094', { roughness: 0.86 });
+  const frame = colorMat('#f2f1ec', { roughness: 0.44 });
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2;
+    const leg = box(c, 0.30, 0.026, 0.042, frame, Math.cos(a) * 0.15, 0.035, Math.sin(a) * 0.15, { r: 0.008 });
+    leg.rotation.y = -a;
+    cyl(c, 0.022, 0.022, 0.02, MAT.steel, Math.cos(a) * 0.30, 0.02, Math.sin(a) * 0.30, 10);
+  }
+  cyl(c, 0.028, 0.028, 0.34, MAT.steel, 0, 0.21, 0, 10);
+  box(c, 0.46, 0.075, 0.46, seat, 0, 0.44, 0, { r: 0.03 });
+  const back = box(c, 0.44, 0.40, 0.045, frame, 0, 0.68, -0.205, { r: 0.03 });
+  back.rotation.x = -0.09;
+  const pad = box(c, 0.36, 0.30, 0.02, seat, 0, 0.675, -0.185, { r: 0.02 });
+  pad.rotation.x = -0.09;
+  if (withArms) for (const s of [-1, 1]) {
+    box(c, 0.042, 0.045, 0.40, frame, s * 0.238, 0.62, -0.015, { r: 0.014 });
+    box(c, 0.042, 0.17, 0.042, frame, s * 0.238, 0.525, 0.165, { r: 0.012 });
+  }
+}
+
+// 식탁 의자 (사진 2376: 차콜 가죽 + 얇은 검정 철제 다리)
+function diningChair(parent, x, z, ry) {
+  const c = new THREE.Group();
+  c.position.set(x, 0, z); c.rotation.y = ry || 0;
+  parent.add(c);
+  const L = MAT.charcoal;
+  box(c, 0.46, 0.075, 0.45, L, 0, 0.45, 0, { r: 0.03 });
+  const b = box(c, 0.455, 0.44, 0.062, L, 0, 0.685, -0.20, { r: 0.03 });
+  b.rotation.x = -0.07;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    box(c, 0.018, 0.45, 0.018, MAT.blackMetal, sx * 0.185, 0.225, sz * 0.175, { r: 0.004 });
+  }
+  for (const sz of [-1, 1]) box(c, 0.37, 0.013, 0.013, MAT.blackMetal, 0, 0.105, sz * 0.175, { r: 0.003 });
+  for (const sx of [-1, 1]) box(c, 0.013, 0.013, 0.35, MAT.blackMetal, sx * 0.185, 0.105, 0, { r: 0.003 });
+}
+
+// 책장 책 — 파스텔 서가 (사진 2368·2373)
+const BOOK_COLS = ['#8d9fb5', '#b58d8d', '#9fb58d', '#c9b268', '#7f7f9f', '#d8cfc0', '#6f8a7a', '#b07d5a', '#9aa7b8', '#c39a9a', '#5f6a7d', '#d5c3a8'];
+function fillBooks(g, x0, x1, y0, h, z, depth, dense) {
+  let x = x0;
+  while (x < x1 - 0.025) {
+    const bw = 0.020 + rnd() * 0.028;
+    const bh = h * (0.60 + rnd() * 0.36);
+    const col = BOOK_COLS[Math.floor(rnd() * BOOK_COLS.length)];
+    box(g, bw, bh, depth, colorMat(col, { roughness: 0.9 }), x + bw / 2, y0 + bh / 2, z, { r: 0.0015, cast: false });
+    x += bw + 0.003;
+    if (rnd() > (dense ? 0.93 : 0.86)) x += 0.02 + rnd() * 0.05;
+  }
+}
+
+// 안방 클래식 침대 기둥 — 둥근 마디(보빈) + 구슬 장식 (사진 2384·2387)
+function bedPost(g, x, z, h) {
+  const w = MAT.walnut;
+  cyl(g, 0.050, 0.058, 0.10, w, x, 0.05, z, 14);
+  cyl(g, 0.033, 0.037, h - 0.13, w, x, 0.10 + (h - 0.13) / 2, z, 14);
+  for (const y of [0.27, 0.45, 0.63]) {
+    const b = sphere(g, 0.050, w, x, y, z);
+    b.scale.y = 0.60;
+  }
+  sphere(g, 0.045, w, x, h - 0.025, z);
+}
+
+/* ---------- 가구 ---------- */
 const BUILD = {
-  /* L자 카우치 소파 */
+  /* 그레이블루 가죽 L자 카우치 (사진 2378) */
   couch(g, W, D, H, it) {
-    const F = colorMat(it.col, { roughness: 0.96 });
-    const F2 = colorMat(shade(it.col, 7), { roughness: 0.96 });
-    const legH = 0.09, base = 0.24, seatD = 0.94;
-    const mainZ = -D / 2 + seatD / 2;
-    // 좌판 프레임
-    box(g, W, base, seatD, F, 0, legH + base / 2, mainZ, { r: 0.03 });
-    box(g, 1.06, base, D - 0.04, F, -W / 2 + 0.53, legH + base / 2, 0.02, { r: 0.03 });
-    // 등판
-    box(g, W, H * 0.60, 0.17, F, 0, legH + base + H * 0.30, -D / 2 + 0.10, { r: 0.05 });
-    // 방석 3 + 카우치 방석
-    const cw = (W - 0.24) / 3;
-    for (let i = 0; i < 3; i++) {
-      box(g, cw - 0.02, 0.17, seatD - 0.13, F2, -W / 2 + 0.12 + cw * (i + 0.5), legH + base + 0.085, mainZ + 0.05, { r: 0.062 });
+    const col = it.col || '#647a8d';
+    const L1 = leatherMat(col);
+    const L2 = leatherMat(shade(col, 5));
+    const legH = 0.07, mainD = 0.98, armW = 0.19, backT = 0.20;
+    const chaiseW = Math.min(0.98, W * 0.34);
+    const zB = -D / 2;
+    // 얇은 메탈 다리
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      cyl(g, 0.024, 0.026, legH, MAT.chrome, sx * (W / 2 - 0.13), legH / 2, sz * (D / 2 - 0.13), 12);
     }
-    box(g, 0.98, 0.16, D - 0.34, F2, -W / 2 + 0.55, legH + base + 0.085, 0.0, { r: 0.06 });
-    // 등쿠션
+    // 하부 프레임
+    box(g, W, 0.20, mainD, L1, 0, legH + 0.10, zB + mainD / 2, { r: 0.02 });
+    box(g, chaiseW, 0.20, D - mainD, L1, -W / 2 + chaiseW / 2, legH + 0.10, zB + mainD + (D - mainD) / 2, { r: 0.02 });
+    // 좌방석 3 + 카우치 방석
+    const innerW = W - armW * 2 - 0.02;
+    const cw = innerW / 3;
     for (let i = 0; i < 3; i++) {
-      const m = box(g, cw - 0.07, H * 0.44, 0.19, F2, -W / 2 + 0.12 + cw * (i + 0.5), legH + base + H * 0.40, -D / 2 + 0.28, { r: 0.07 });
-      m.rotation.x = -0.10;
+      box(g, cw - 0.024, 0.16, mainD - backT - 0.08, L2, -W / 2 + armW + cw * (i + 0.5), 0.37, zB + backT + (mainD - backT) / 2, { r: 0.05 });
     }
-    // 팔걸이
-    box(g, 0.17, H * 0.62, seatD, F, W / 2 - 0.085, legH + H * 0.31, mainZ, { r: 0.06 });
-    box(g, 0.17, H * 0.48, D - 0.02, F, -W / 2 + 0.085, legH + H * 0.24, 0.02, { r: 0.06 });
+    box(g, chaiseW - 0.08, 0.16, D - mainD - 0.06, L2, -W / 2 + chaiseW / 2, 0.37, zB + mainD + (D - mainD) / 2, { r: 0.05 });
+    // 등판 + 헤드레스트 쿠션 3
+    box(g, W - armW * 2, H - 0.10, backT, L1, 0, 0.30 + (H - 0.10) / 2, zB + backT / 2, { r: 0.03 });
+    for (let i = 0; i < 3; i++) {
+      const c = box(g, cw - 0.06, 0.42, 0.20, L2, -W / 2 + armW + cw * (i + 0.5), 0.60, zB + backT + 0.08, { r: 0.055 });
+      c.rotation.x = -0.05;
+    }
+    // 낮고 넓은 팔걸이
+    box(g, armW, 0.52, mainD, L1, W / 2 - armW / 2, legH + 0.26, zB + mainD / 2, { r: 0.03 });
+    box(g, armW, 0.52, D, L1, -W / 2 + armW / 2, legH + 0.26, 0, { r: 0.03 });
+    box(g, armW + 0.03, 0.09, mainD, L2, W / 2 - armW / 2 + 0.01, 0.625, zB + mainD / 2, { r: 0.045 });
+    box(g, armW + 0.03, 0.09, D, L2, -W / 2 + armW / 2 - 0.01, 0.625, 0, { r: 0.045 });
     // 쿠션 소품
-    const p1 = box(g, 0.34, 0.34, 0.12, colorMat('#efe6d6', { roughness: 0.95 }), -W / 2 + 1.55, legH + base + 0.30, -D / 2 + 0.42, { r: 0.05 });
-    p1.rotation.z = 0.18; p1.rotation.x = -0.22;
-    const p2 = box(g, 0.30, 0.30, 0.12, colorMat('#c98a63', { roughness: 0.95 }), -W / 2 + 2.45, legH + base + 0.28, -D / 2 + 0.42, { r: 0.05 });
-    p2.rotation.z = -0.14; p2.rotation.x = -0.2;
-    // 다리
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      cyl(g, 0.021, 0.026, legH + 0.02, MAT.darkWood, sx * (W / 2 - 0.14), legH / 2, sz * (seatD / 2 - 0.1) + (sz > 0 ? 0 : 0));
-    }
+    const p1 = box(g, 0.36, 0.34, 0.12, linenMat('#e9e4d8'), -W / 2 + 1.45, 0.60, zB + 0.42, { r: 0.05 });
+    p1.rotation.z = 0.16; p1.rotation.x = -0.16;
+    const p2 = box(g, 0.32, 0.30, 0.11, linenMat('#b9a894'), -W / 2 + 2.42, 0.58, zB + 0.42, { r: 0.05 });
+    p2.rotation.z = -0.12; p2.rotation.x = -0.14;
   },
 
-  /* 원목 테이블 */
+  /* 라이트 애쉬 원목 거실 테이블 (사진 2378) */
   table(g, W, D, H, it) {
-    const wood = colorMat(it.col, { roughness: 0.48 });
-    box(g, W, 0.055, D, wood, 0, H - 0.028, 0, { r: 0.018 });
-    box(g, W - 0.16, 0.055, D - 0.16, colorMat(shade(it.col, -7), { roughness: 0.55 }), 0, H - 0.082, 0, { r: 0.012 });
-    const lh = H - 0.06;
+    const ash = colorMat('#d6cdbe', { roughness: 0.5 });
+    const ash2 = colorMat('#cdc3b2', { roughness: 0.52 });
+    box(g, W, 0.045, D, ash, 0, H - 0.0225, 0, { r: 0.028 });
+    box(g, W - 0.12, 0.055, D - 0.12, ash2, 0, H - 0.072, 0, { r: 0.01 });
+    const legH = H - 0.05;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      cyl(g, 0.027, 0.034, lh, wood, sx * (W / 2 - 0.10), lh / 2, sz * (D / 2 - 0.10), 12);
+      const leg = box(g, 0.048, legH, 0.048, ash, sx * (W / 2 - 0.12), legH / 2 - 0.002, sz * (D / 2 - 0.11), { r: 0.008 });
+      leg.rotation.x = sz * 0.075;
+      leg.rotation.z = -sx * 0.045;
     }
-    // 테이블 위 소품
-    box(g, 0.26, 0.05, 0.20, MAT.book2, -0.24, H + 0.026, 0.02, { r: 0.006 });
-    box(g, 0.24, 0.04, 0.18, MAT.book3, -0.23, H + 0.07, 0.03, { r: 0.006 });
-    cyl(g, 0.055, 0.045, 0.14, MAT.pot, 0.34, H + 0.07, -0.04, 14);
+    // 소품: 트레이·책·화분
+    box(g, 0.34, 0.018, 0.24, colorMat('#e6e0d4', { roughness: 0.6 }), 0.24, H + 0.012, -0.06, { r: 0.006 });
+    box(g, 0.22, 0.035, 0.16, colorMat('#8d9fb5', { roughness: 0.8 }), -0.30, H + 0.02, 0.03, { r: 0.004 });
+    cyl(g, 0.055, 0.048, 0.12, MAT.pot, 0.38, H + 0.075, 0.16, 16);
+    const leaves = sphere(g, 0.10, MAT.leaf, 0.38, H + 0.20, 0.16);
+    leaves.scale.set(1, 0.8, 1);
   },
 
-  /* TV 거실장 + 75인치 TV */
+  /* 크림 5도어 TV 거실장 + 대형 TV (사진 2377) */
   tv(g, W, D, H, it) {
-    const body = colorMat(it.col, { roughness: 0.42, envMapIntensity: 0.9 });
-    const legH = 0.13, ch = 0.40;
-    box(g, W, ch, D, body, 0, legH + ch / 2, 0, { r: 0.018 });
-    const n = 5, pw = (W - 0.05) / n;
+    const body = colorMat('#ded8cd', { roughness: 0.40 });
+    const door = colorMat('#dbd5c9', { roughness: 0.38 });
+    const legH = 0.13, bodyH = H - legH - 0.025;
+    box(g, W, bodyH, D, body, 0, legH + bodyH / 2, 0, { r: 0.01 });
+    box(g, W + 0.02, 0.025, D + 0.02, colorMat('#e4dfd5', { roughness: 0.34 }), 0, H - 0.0125, 0, { r: 0.008 });
+    const n = 5, pw = (W - 0.03) / n;
     for (let i = 0; i < n; i++) {
-      const x = -W / 2 + 0.025 + pw * (i + 0.5);
-      box(g, pw - 0.014, ch - 0.07, 0.02, colorMat(shade(it.col, -4), { roughness: 0.35 }), x, legH + ch / 2, D / 2 - 0.005, { r: 0.005 });
-      box(g, 0.10, 0.013, 0.016, MAT.brass, x, legH + ch - 0.075, D / 2 + 0.012, { r: 0.004 });
+      const x = -W / 2 + 0.015 + pw * (i + 0.5);
+      box(g, pw - 0.012, bodyH - 0.055, 0.018, door, x, legH + bodyH / 2, D / 2 - 0.006, { r: 0.003 });
+      box(g, 0.007, bodyH - 0.11, 0.003, colorMat('#b6b0a4', { roughness: 0.7 }), x + (i % 2 ? -pw / 2 + 0.02 : pw / 2 - 0.02), legH + bodyH / 2, D / 2 + 0.001, { r: 0.001 });
     }
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      cyl(g, 0.016, 0.016, legH, MAT.steel, sx * (W / 2 - 0.12), legH / 2, sz * (D / 2 - 0.09), 8);
+    // 얇은 검정 철제 다리
+    for (const x of [-W / 2 + 0.13, 0, W / 2 - 0.13]) for (const sz of [-1, 1]) {
+      box(g, 0.026, legH, 0.026, MAT.blackMetal, x, legH / 2, sz * (D / 2 - 0.055), { r: 0.003 });
     }
-    // 75인치 TV
-    const tvW = Math.min(1.66, W * 0.72), tvH = tvW * 9 / 16;
-    const baseY = legH + ch;
-    box(g, 0.22, 0.02, 0.20, MAT.black, 0, baseY + 0.01, 0.02, { r: 0.008 });
-    box(g, 0.07, 0.09, 0.06, MAT.black, 0, baseY + 0.055, 0.02, { r: 0.01 });
-    box(g, tvW + 0.028, tvH + 0.028, 0.045, MAT.black, 0, baseY + 0.09 + tvH / 2, 0.02, { r: 0.008 });
-    const scr = box(g, tvW, tvH, 0.012, MAT.screen, 0, baseY + 0.09 + tvH / 2, 0.045, { r: 0.004, cast: false });
+    // 대형 TV + 사운드바
+    const tvW = Math.min(1.70, W * 0.76), tvH = tvW * 9 / 16;
+    const baseY = H;
+    box(g, 0.34, 0.016, 0.22, MAT.black, 0.05, baseY + 0.008, 0, { r: 0.006 });
+    box(g, 0.08, 0.10, 0.06, MAT.black, 0.05, baseY + 0.065, 0, { r: 0.01 });
+    box(g, tvW + 0.026, tvH + 0.026, 0.042, MAT.black, 0.05, baseY + 0.115 + tvH / 2, 0, { r: 0.006 });
+    const scr = box(g, tvW, tvH, 0.012, MAT.screen, 0.05, baseY + 0.115 + tvH / 2, 0.024, { r: 0.003, cast: false });
     scr.receiveShadow = false;
+    box(g, Math.min(0.96, tvW * 0.62), 0.068, 0.10, MAT.black, 0.05, baseY + 0.04, D / 2 - 0.13, { r: 0.01 });
+    // 장식: 화병
+    cyl(g, 0.05, 0.04, 0.22, colorMat('#cfc8bb', { roughness: 0.55 }), -W / 2 + 0.32, baseY + 0.11, 0, 16);
   },
 
-  /* 공기청정기 */
+  /* 공기청정기 (사진 2377: 흰 원통형) */
   purifier(g, W, D, H, it) {
     const r = Math.max(W, D) / 2;
-    cyl(g, r * 0.9, r * 0.95, 0.04, MAT.steel, 0, 0.02, 0, 28);
-    cyl(g, r * 0.99, r * 0.99, H - 0.13, colorMat(it.col, { roughness: 0.5 }), 0, 0.05 + (H - 0.13) / 2, 0, 32);
-    cyl(g, r * 1.002, r * 1.002, H * 0.32, colorMat('#dcdad3', { roughness: 0.95 }), 0, 0.09 + H * 0.34, 0, 32);
-    cyl(g, r * 0.93, r * 0.99, 0.055, colorMat('#f6f6f4', { roughness: 0.4 }), 0, H - 0.045, 0, 32);
-    cyl(g, r * 0.42, r * 0.42, 0.012, MAT.screen, 0, H - 0.012, 0, 20);
+    cyl(g, r * 0.9, r * 0.95, 0.035, MAT.steel, 0, 0.018, 0, 28);
+    cyl(g, r * 0.99, r * 0.99, H - 0.12, colorMat('#f7f7f5', { roughness: 0.48 }), 0, 0.045 + (H - 0.12) / 2, 0, 32);
+    cyl(g, r * 1.003, r * 1.003, H * 0.30, colorMat('#dedcd6', { roughness: 0.92 }), 0, 0.075 + H * 0.33, 0, 32);
+    cyl(g, r * 0.94, r * 0.99, 0.05, colorMat('#fafaf8', { roughness: 0.38 }), 0, H - 0.04, 0, 32);
+    cyl(g, r * 0.40, r * 0.40, 0.010, colorMat('#c9c7c1', { roughness: 0.6 }), 0, H - 0.008, 0, 20);
   },
 
-  /* 6인 식탁 + 블랙 의자 4 */
+  /* 화이트 세라믹 6인 식탁 + 차콜 의자 6 (사진 2376) */
   dining(g, W, D, H, it) {
-    const top = colorMat(it.col, { roughness: 0.33, envMapIntensity: 1.0 });
-    box(g, W, 0.045, D, top, 0, H - 0.023, 0, { r: 0.014 });
-    box(g, W - 0.2, 0.05, D - 0.2, colorMat('#e6e2d8', { roughness: 0.6 }), 0, H - 0.075, 0, { r: 0.01 });
-    const lh = H - 0.05;
+    box(g, W, 0.038, D, MAT.ceramic, 0, H - 0.019, 0, { r: 0.02 });
+    box(g, W - 0.14, 0.05, D - 0.14, colorMat('#e5e2d9', { roughness: 0.55 }), 0, H - 0.06, 0, { r: 0.008 });
+    const legH = H - 0.045;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      cyl(g, 0.028, 0.024, lh, MAT.oak, sx * (W / 2 - 0.11), lh / 2, sz * (D / 2 - 0.11), 12);
+      box(g, 0.075, legH, 0.075, MAT.oak, sx * (W / 2 - 0.12), legH / 2, sz * (D / 2 - 0.10), { r: 0.012 });
     }
-    const chair = (x, z, ry) => {
-      const c = new THREE.Group();
-      c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
-      box(c, 0.43, 0.035, 0.43, MAT.black, 0, 0.44, 0, { r: 0.018 });
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        cyl(c, 0.014, 0.012, 0.44, MAT.black, sx * 0.175, 0.22, sz * 0.175, 8);
-      }
-      box(c, 0.43, 0.44, 0.032, MAT.black, 0, 0.66, -0.20, { r: 0.016 });
-      box(c, 0.36, 0.02, 0.36, colorMat('#2b2b2f', { roughness: 0.85 }), 0, 0.462, 0, { r: 0.01 });
-    };
-    chair(-W * 0.26, D / 2 + 0.18, Math.PI);
-    chair(W * 0.26, D / 2 + 0.18, Math.PI);
-    chair(-W * 0.26, -D / 2 - 0.18, 0);
-    chair(W * 0.26, -D / 2 - 0.18, 0);
-    // 테이블 소품
-    cyl(g, 0.05, 0.05, 0.16, MAT.pot, 0, H + 0.08, -0.12, 12);
-    cyl(g, 0.09, 0.07, 0.06, colorMat('#e3d9c6'), 0.4, H + 0.03, 0.16, 14);
-  },
-
-  /* 스탠바이미 */
-  standby(g, W, D, H, it) {
-    cyl(g, 0.25, 0.27, 0.035, colorMat(it.col, { roughness: 0.4 }), 0, 0.018, 0, 24);
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2 + 0.4;
-      cyl(g, 0.022, 0.022, 0.018, MAT.black, Math.cos(a) * 0.20, 0.009, Math.sin(a) * 0.20, 8);
+    // 다리 연결보
+    for (const sz of [-1, 1]) box(g, W - 0.30, 0.06, 0.05, MAT.oak, 0, 0.56, sz * (D / 2 - 0.10), { r: 0.008 });
+    // 의자 6 (양쪽 3개씩)
+    for (let i = 0; i < 3; i++) {
+      const x = -W / 2 + W * (i + 1) / 4;
+      diningChair(g, x, D / 2 + 0.28, Math.PI);
+      diningChair(g, x, -D / 2 - 0.28, 0);
     }
-    cyl(g, 0.026, 0.030, H - 0.42, MAT.steel, 0, 0.03 + (H - 0.42) / 2, 0, 12);
-    const sw = Math.min(W, 0.62), sh = sw * 9 / 16;
-    const panel = new THREE.Group();
-    panel.position.set(0, H * 0.70, 0.01); panel.rotation.x = -0.07; g.add(panel);
-    box(panel, sw, sh, 0.028, MAT.black, 0, 0, 0, { r: 0.010 });
-    box(panel, sw - 0.028, sh - 0.028, 0.008, MAT.screen, 0, 0, 0.018, { r: 0.004, cast: false });
+    // 소품
+    cyl(g, 0.07, 0.055, 0.20, colorMat('#e2ddd2', { roughness: 0.5 }), 0.05, H + 0.10, 0.02, 16);
+    const fl = sphere(g, 0.13, MAT.leaf, 0.05, H + 0.26, 0.02); fl.scale.set(1, 0.85, 1);
+    box(g, 0.30, 0.012, 0.22, colorMat('#2f3438', { roughness: 0.4 }), -W * 0.30, H + 0.008, D * 0.05, { r: 0.004 });
   },
 
   /* 비스포크 4도어 냉장고 */
   fridge(g, W, D, H, it) {
-    const body = colorMat(it.col, { roughness: 0.3, metalness: 0.12, envMapIntensity: 1.1 });
-    box(g, W - 0.03, H - 0.05, D - 0.03, colorMat('#e8e6e0', { roughness: 0.5 }), 0, (H - 0.05) / 2 + 0.025, 0, { r: 0.02 });
+    const body = colorMat('#f6f5f2', { roughness: 0.32, metalness: 0.08, envMapIntensity: 0.9 });
+    box(g, W - 0.03, H - 0.05, D - 0.03, colorMat('#eceae5', { roughness: 0.5 }), 0, (H - 0.05) / 2 + 0.025, 0, { r: 0.02 });
     const lowerH = H * 0.34, upperH = H * 0.55, y0 = 0.075;
     for (const s of [-1, 1]) {
       const x = s * W / 4;
       box(g, W / 2 - 0.028, upperH, 0.055, body, x, y0 + lowerH + 0.012 + upperH / 2, D / 2 - 0.018, { r: 0.018 });
       box(g, W / 2 - 0.028, lowerH, 0.055, body, x, y0 + lowerH / 2, D / 2 - 0.018, { r: 0.018 });
-      cyl(g, 0.011, 0.011, upperH * 0.62, MAT.steel, s * 0.055, y0 + lowerH + 0.012 + upperH * 0.55, D / 2 + 0.012, 8);
-      cyl(g, 0.010, 0.010, 0.014, MAT.steel, s * 0.09, y0 + lowerH * 0.9, D / 2 + 0.012, 8);
-      // 하단 디스플레이
-      box(g, 0.10, 0.05, 0.006, MAT.screen, s * 0.24, y0 + lowerH * 0.78, D / 2 + 0.008, { r: 0.004, cast: false });
+      box(g, 0.014, upperH * 0.60, 0.012, MAT.steel, s * 0.045, y0 + lowerH + 0.012 + upperH * 0.56, D / 2 + 0.012, { r: 0.003 });
+      box(g, 0.09, 0.04, 0.006, MAT.screen, s * 0.24, y0 + lowerH * 0.80, D / 2 + 0.006, { r: 0.003, cast: false });
     }
-    box(g, W - 0.04, 0.055, D - 0.05, colorMat('#dcd8cf', { roughness: 0.7 }), 0, 0.028, -0.01, { r: 0.01 });
-    box(g, W - 0.10, 0.03, D - 0.12, colorMat('#cfcbc2', { roughness: 0.8 }), 0, H - 0.03, 0, { r: 0.01 });
+    box(g, W - 0.04, 0.055, D - 0.05, colorMat('#dedbd4', { roughness: 0.7 }), 0, 0.028, -0.01, { r: 0.01 });
   },
 
-  /* 세탁·건조기 스택 */
+  /* 세탁·건조기 */
   washer(g, W, D, H, it) {
-    const body = colorMat(it.col, { roughness: 0.32, metalness: 0.16, envMapIntensity: 1.1 });
+    const body = colorMat('#f4f3ef', { roughness: 0.34, metalness: 0.1, envMapIntensity: 0.9 });
     const unitH = H / 2;
     for (let i = 0; i < 2; i++) {
       const cy = unitH * i + unitH / 2;
       box(g, W - 0.02, unitH - 0.02, D - 0.02, body, 0, cy, 0, { r: 0.03 });
-      // 둥근 도어
       const dz = D / 2 - 0.005;
       const ring = new THREE.Mesh(new THREE.TorusGeometry(Math.min(W, D) * 0.235, 0.022, 8, 28), MAT.steel);
       ring.position.set(0, cy - unitH * 0.06, dz); ring.castShadow = true; g.add(ring);
-      const glassDisc = new THREE.Mesh(new THREE.CircleGeometry(Math.min(W, D) * 0.225, 28), colorMat('#2b3238', { roughness: 0.08, metalness: 0.7, envMapIntensity: 1.4 }));
+      const glassDisc = new THREE.Mesh(new THREE.CircleGeometry(Math.min(W, D) * 0.225, 28), colorMat('#2f363b', { roughness: 0.08, metalness: 0.7, envMapIntensity: 1.2 }));
       glassDisc.position.set(0, cy - unitH * 0.06, dz + 0.006); g.add(glassDisc);
-      // 조작부
-      box(g, W - 0.10, 0.055, 0.012, colorMat('#3b3f42', { roughness: 0.35 }), 0, cy + unitH * 0.33, dz - 0.004, { r: 0.008, cast: false });
-      box(g, 0.11, 0.028, 0.008, MAT.screen, -W * 0.28, cy + unitH * 0.33, dz + 0.004, { r: 0.004, cast: false });
-      cyl(g, 0.026, 0.026, 0.012, MAT.steel, W * 0.30, cy + unitH * 0.33, dz + 0.004, 14).rotation.x = Math.PI / 2;
+      box(g, W - 0.10, 0.05, 0.012, colorMat('#3b3f42', { roughness: 0.4 }), 0, cy + unitH * 0.33, dz - 0.004, { r: 0.008, cast: false });
+      cyl(g, 0.024, 0.024, 0.012, MAT.steel, W * 0.30, cy + unitH * 0.33, dz + 0.004, 14).rotation.x = Math.PI / 2;
     }
   },
 
-  /* 침대 */
+  /* 침대 — 안방 클래식 월넛 / 아이방 화이트 */
   bed(g, W, D, H, it) {
-    const wood = it.antique ? MAT.darkWood : colorMat(it.col, { roughness: 0.55 });
-    const pad = linenMat(it.padCol || '#e6e0d2');
-    const sheet = linenMat('#f8f6f1');
-    const hbH = it.antique ? H : H * 0.78;
-    const legH = 0.12;
-    // 헤드보드
-    box(g, W, hbH * 0.88, 0.09, wood, 0, hbH * 0.44 + 0.02, -D / 2 + 0.045, { r: 0.03 });
-    if (it.antique) {
-      box(g, W - 0.18, 0.10, 0.12, colorMat(shade(it.col, -8), { roughness: 0.4 }), 0, hbH * 0.86, -D / 2 + 0.055, { r: 0.03 });
+    const classic = it.style === 'classic' || it.antique;
+    if (classic) {
+      const w = MAT.walnut;
+      const hbH = H, postH = H * 1.12;
+      for (const sx of [-1, 1]) {
+        bedPost(g, sx * (W / 2 - 0.05), -D / 2 + 0.075, postH);
+        bedPost(g, sx * (W / 2 - 0.05), D / 2 - 0.075, H * 0.86);
+      }
+      // 헤드보드
+      box(g, W - 0.12, 0.11, 0.075, w, 0, hbH - 0.06, -D / 2 + 0.06, { r: 0.015 });
+      box(g, W - 0.12, 0.09, 0.075, w, 0, 0.66, -D / 2 + 0.06, { r: 0.015 });
+      for (const s of [-1, 1]) box(g, 0.085, hbH - 0.74, 0.075, w, s * (W / 2 - 0.10), (hbH - 0.74) / 2 + 0.70, -D / 2 + 0.06, { r: 0.012 });
       for (const s of [-1, 1]) {
-        cyl(g, 0.045, 0.05, hbH, wood, s * (W / 2 - 0.055), hbH / 2, -D / 2 + 0.06, 12);
-        sphere(g, 0.055, wood, s * (W / 2 - 0.055), hbH + 0.02, -D / 2 + 0.06);
+        box(g, (W - 0.28) / 2 - 0.035, hbH - 0.88, 0.045, MAT.walnutDark, s * (W / 4 - 0.035), 0.74 + (hbH - 0.90) / 2, -D / 2 + 0.052, { r: 0.01 });
       }
-      box(g, W - 0.34, hbH * 0.42, 0.03, colorMat(shade(it.col, -12), { roughness: 0.45 }), 0, hbH * 0.52, -D / 2 + 0.10, { r: 0.02 });
+      // 중앙 카빙 크레스트
+      const crest = sphere(g, 0.085, w, 0, hbH - 0.01, -D / 2 + 0.075);
+      crest.scale.set(1.65, 0.65, 0.5);
+      for (const s of [-1, 1]) {
+        const c2 = sphere(g, 0.048, w, s * 0.13, hbH - 0.01, -D / 2 + 0.07);
+        c2.scale.set(1, 0.7, 0.5);
+      }
+      // 발판 레일
+      box(g, W - 0.12, 0.10, 0.075, w, 0, H * 0.72, D / 2 - 0.06, { r: 0.015 });
+      box(g, W - 0.16, H * 0.40, 0.035, MAT.walnutDark, 0, H * 0.48, D / 2 - 0.075, { r: 0.008 });
+      // 옆 널판
+      for (const s of [-1, 1]) box(g, 0.06, 0.20, D - 0.24, w, s * (W / 2 - 0.07), 0.34, 0, { r: 0.012 });
+      // 매트리스
+      box(g, W - 0.14, 0.24, D - 0.30, linenMat('#fbfaf6'), 0, 0.44, 0.05, { r: 0.05 });
+      // 하늘색 누빔 패드
+      const pad = fabricFrom(quiltBlueTex, '#ffffff', 0.95);
+      box(g, W - 0.08, 0.10, D * 0.66, pad, 0, 0.60, D * 0.14, { r: 0.04 });
+      for (const s of [-1, 1]) box(g, 0.035, 0.34, D * 0.62, pad, s * (W / 2 - 0.075), 0.44, D * 0.15, { r: 0.012 });
+      box(g, W - 0.10, 0.026, 0.26, linenMat('#fbfaf6'), 0, 0.665, -D * 0.06, { r: 0.012 });
+      // 꽃무늬 이불 (발치에 접어 올린 모습)
+      const fl = fabricFrom(floralTex, '#ffffff', 0.96);
+      box(g, W - 0.06, 0.13, 0.46, fl, 0, 0.66, D * 0.28, { r: 0.045 });
+      box(g, W - 0.12, 0.10, 0.30, fl, 0, 0.71, D * 0.20, { r: 0.04 });
+      // 베개
+      for (const s of [-1, 1]) {
+        const p = box(g, W * 0.40, 0.15, 0.36, fl, s * W * 0.23, 0.70, -D / 2 + 0.40, { r: 0.06 });
+        p.rotation.x = -0.30;
+      }
+      const p0 = box(g, W * 0.34, 0.13, 0.30, linenMat('#fbfaf6'), 0, 0.73, -D / 2 + 0.52, { r: 0.055 });
+      p0.rotation.x = -0.24;
+      return;
     }
-    // 프레임
-    box(g, W - 0.03, 0.24, D - 0.10, wood, 0, legH + 0.12, 0.03, { r: 0.022 });
-    // 매트리스
-    box(g, W - 0.10, 0.24, D - 0.32, colorMat('#f2efe8', { roughness: 0.9 }), 0, legH + 0.24 + 0.10, 0.06, { r: 0.05 });
-    // 패드(이불)
-    box(g, W - 0.02, 0.13, D * 0.63, pad, 0, legH + 0.55, D * 0.14, { r: 0.05 });
-    // 접힌 시트
-    box(g, W - 0.06, 0.07, 0.34, sheet, 0, legH + 0.60, D * 0.02, { r: 0.03 });
-    // 베개
-    const pn = W > 1.4 ? 2 : 1;
+    // 화이트 침대 (사진 2367·2370·2372)
+    const white = colorMat('#f2f1ec', { roughness: 0.48 });
+    const white2 = colorMat('#e9e8e2', { roughness: 0.55 });
+    box(g, W, 0.66, 0.075, white, 0, 0.44, -D / 2 + 0.06, { r: 0.02 });
+    box(g, W - 0.18, 0.44, 0.02, white2, 0, 0.42, -D / 2 + 0.10, { r: 0.008 });
+    box(g, W - 0.02, 0.14, D - 0.10, white, 0, 0.24, 0.02, { r: 0.02 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      cyl(g, 0.032, 0.036, 0.18, white, sx * (W / 2 - 0.07), 0.09, sz * (D / 2 - 0.10), 10);
+    }
+    box(g, W - 0.16, 0.22, D - 0.34, linenMat('#fdfcf9'), 0, 0.42, 0.06, { r: 0.05 });
+    // 패드 (민트 체크 / 연노랑)
+    const pt = it.pattern === 'checkYellow' ? checkYellowTex : (it.pattern === 'checkMint' ? checkMintTex : quiltYellowTex);
+    const padM = fabricFrom(pt, '#ffffff', 0.95);
+    box(g, W - 0.10, 0.075, D * 0.62, padM, 0, 0.55, D * 0.16, { r: 0.03 });
+    for (const s of [-1, 1]) box(g, 0.03, 0.26, D * 0.58, padM, s * (W / 2 - 0.045), 0.42, D * 0.17, { r: 0.01 });
+    // 흰 이불 접어 두기
+    const duvet = linenMat('#fcfbf8');
+    box(g, W - 0.06, 0.14, D * 0.34, duvet, 0, 0.62, D * 0.06, { r: 0.045 });
+    const pn = W > 1.0 ? 2 : 1;
     for (let i = 0; i < pn; i++) {
-      const px = pn === 1 ? 0 : (i === 0 ? -W * 0.22 : W * 0.22);
-      const p = box(g, W * (pn === 1 ? 0.6 : 0.40), 0.13, 0.34, sheet, px, legH + 0.63, -D / 2 + 0.34, { r: 0.055 });
-      p.rotation.x = -0.28;
-    }
-    // 다리
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      cyl(g, 0.026, 0.03, legH, wood, sx * (W / 2 - 0.08), legH / 2, sz * (D / 2 - 0.10), 10);
+      const px = pn === 1 ? 0 : (i === 0 ? -W * 0.21 : W * 0.21);
+      const p = box(g, W * (pn === 1 ? 0.56 : 0.34), 0.12, 0.32, linenMat('#fbfaf6'), px, 0.63, -D / 2 + 0.36, { r: 0.05 });
+      p.rotation.x = -0.26;
     }
   },
 
-  /* 서랍장 · 협탁 */
+  /* 클래식 월넛 서랍장·협탁 (사진 2381·2387) */
   drawer(g, W, D, H, it) {
-    const wood = colorMat(it.col, { roughness: 0.5 });
-    const legH = H > 0.95 ? 0.10 : 0.08;
-    const n = H >= 1.05 ? 5 : (H >= 0.72 ? 3 : 2);
-    box(g, W, H - legH - 0.03, D, wood, 0, legH + (H - legH - 0.03) / 2, 0, { r: 0.018 });
-    box(g, W + 0.03, 0.032, D + 0.03, colorMat(shade(it.col, 6), { roughness: 0.42 }), 0, H - 0.016, 0, { r: 0.01 });
-    const innerH = H - legH - 0.10;
-    const dh = innerH / n;
-    for (let i = 0; i < n; i++) {
-      const y = legH + 0.04 + dh * (i + 0.5);
-      box(g, W - 0.075, dh - 0.022, 0.022, colorMat(shade(it.col, -4), { roughness: 0.45 }), 0, y, D / 2 - 0.004, { r: 0.008 });
-      const knobs = W > 0.8 ? [-W * 0.22, W * 0.22] : [0];
-      for (const kx of knobs) {
-        sphere(g, 0.017, MAT.brass, kx, y, D / 2 + 0.018);
+    const w = MAT.walnut;
+    const legH = H > 0.9 ? 0.11 : 0.08;
+    const bodyH = H - legH - 0.035;
+    box(g, W, bodyH, D, w, 0, legH + bodyH / 2, 0, { r: 0.006 });
+    box(g, W + 0.045, 0.035, D + 0.035, MAT.walnutDark, 0, H - 0.018, 0, { r: 0.008 });
+    box(g, W + 0.02, 0.03, D + 0.02, MAT.walnutDark, 0, legH + 0.015, 0, { r: 0.005 });
+    const rows = W > 0.75 ? (H > 1.0 ? 5 : 3) : 2;
+    const cols = W > 0.75 ? 2 : 1;
+    const cw = (W - 0.08) / cols, rh = (bodyH - 0.06) / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = -W / 2 + 0.04 + cw * (c + 0.5);
+      const y = legH + 0.03 + rh * (r + 0.5);
+      box(g, cw - 0.022, rh - 0.022, 0.022, colorMat('#6a4629', { roughness: 0.44 }), x, y, D / 2 - 0.003, { r: 0.004 });
+      box(g, cw - 0.06, rh - 0.06, 0.008, MAT.walnutDark, x, y, D / 2 + 0.012, { r: 0.003, cast: false });
+      // 황동 손잡이
+      const hb = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.006, 6, 16, Math.PI), MAT.brass);
+      hb.position.set(x, y + 0.005, D / 2 + 0.022); hb.rotation.z = Math.PI; hb.castShadow = true; g.add(hb);
+      for (const s of [-1, 1]) sphere(g, 0.008, MAT.brass, x + s * 0.035, y + 0.012, D / 2 + 0.02);
+    }
+    // 협탁 상단 다이아몬드 상감 (사진 2387)
+    if (W <= 0.75) {
+      for (let i = 0; i < 2; i++) {
+        const d = box(g, 0.09, 0.09, 0.008, MAT.walnutDark, 0, legH + 0.03 + rh * (i + 0.5), D / 2 + 0.014, { r: 0.002, cast: false });
+        d.rotation.z = Math.PI / 4;
       }
     }
+    // 브래킷 발
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      cyl(g, 0.02, 0.026, legH, wood, sx * (W / 2 - 0.07), legH / 2, sz * (D / 2 - 0.07), 8);
+      box(g, 0.075, legH, 0.06, w, sx * (W / 2 - 0.06), legH / 2, sz * (D / 2 - 0.05), { r: 0.006 });
     }
   },
 
-  /* 붙박이장 */
+  /* 화이트 붙박이장 (사진 2369·2380·2386) */
   wardrobe(g, W, D, H, it) {
-    const carcass = colorMat('#eae6dd', { roughness: 0.6 });
-    box(g, W, H - 0.08, D - 0.02, carcass, 0, (H - 0.08) / 2 + 0.03, 0, { r: 0.012 });
-    const n = it.panels || 4, pw = (W - 0.03) / n;
+    const body = colorMat(it.col || '#f2f1ec', { roughness: 0.42 });
+    const edge = colorMat('#e8e6e0', { roughness: 0.5 });
+    box(g, W, H - 0.06, D, edge, 0, (H - 0.06) / 2, 0, { r: 0.005 });
+    const n = it.panels || 4, pw = (W - 0.02) / n;
     for (let i = 0; i < n; i++) {
       const isMirror = it.mirrorIdx === i;
-      const face = isMirror ? MAT.mirror : colorMat(it.col, { roughness: 0.34, envMapIntensity: 0.95 });
-      const x = -W / 2 + 0.015 + pw * (i + 0.5);
-      box(g, pw - 0.012, H - 0.15, 0.034, face, x, (H - 0.15) / 2 + 0.075, D / 2 - 0.016, { r: 0.006 });
+      const face = isMirror ? MAT.mirror : body;
+      const x = -W / 2 + 0.01 + pw * (i + 0.5);
+      box(g, pw - 0.008, H - 0.15, 0.028, face, x, (H - 0.10) / 2 + 0.03, D / 2 - 0.012, { r: 0.003 });
       if (!isMirror) {
-        cyl(g, 0.008, 0.008, H * 0.30, MAT.brass, x + (i % 2 ? -1 : 1) * (pw / 2 - 0.05), H * 0.52, D / 2 + 0.006, 8);
+        const hx = x + (i % 2 ? -1 : 1) * (pw / 2 - 0.032);
+        box(g, 0.013, H * 0.40, 0.011, MAT.steel, hx, H * 0.54, D / 2 + 0.006, { r: 0.002 });
       }
     }
-    box(g, W - 0.01, 0.075, D - 0.01, colorMat('#e2ded4', { roughness: 0.7 }), 0, 0.037, 0, { r: 0.008 });
-    box(g, W, 0.02, D, colorMat('#dcd7cc', { roughness: 0.7 }), 0, H - 0.005, 0, { r: 0.006 });
+    box(g, W, 0.018, D, body, 0, H - 0.009, 0, { r: 0.003 });
+    box(g, W, 0.065, D, colorMat('#e4e2dc', { roughness: 0.55 }), 0, 0.032, 0, { r: 0.004 });
   },
 
-  /* 책장 */
-  bookshelf(g, W, D, H, it) {
-    const body = colorMat(it.col, { roughness: 0.62 });
-    const t = 0.028;
-    box(g, t, H, D, body, -W / 2 + t / 2, H / 2, 0, { r: 0.006 });
-    box(g, t, H, D, body, W / 2 - t / 2, H / 2, 0, { r: 0.006 });
-    box(g, W, t, D, body, 0, H - t / 2, 0, { r: 0.006 });
-    box(g, W, t, D, body, 0, t / 2, 0, { r: 0.006 });
-    box(g, W - 0.02, H - 0.02, 0.014, colorMat('#eeebe3', { roughness: 0.8 }), 0, H / 2, -D / 2 + 0.008, { r: 0.004 });
-    const shelves = it.tall ? 5 : 2;
-    const gap = (H - 0.06) / shelves;
-    for (let i = 1; i < shelves; i++) {
-      box(g, W - 0.03, 0.02, D - 0.02, body, 0, 0.03 + gap * i, 0, { r: 0.004 });
-    }
-    // 책
-    const mats = [MAT.book1, MAT.book2, MAT.book3, MAT.book4, MAT.leaf];
-    for (let s = 0; s < shelves; s++) {
-      const yBase = 0.035 + gap * s;
-      let x = -W / 2 + 0.09;
-      while (x < W / 2 - 0.12) {
-        const bw = 0.025 + rnd() * 0.045;
-        const bh = Math.min(gap - 0.10, 0.16 + rnd() * 0.14);
-        box(g, bw, bh, D * 0.62, mats[Math.floor(rnd() * mats.length)], x + bw / 2, yBase + bh / 2, 0.02, { r: 0.002, cast: false });
-        x += bw + 0.004;
-        if (rnd() > 0.86) x += 0.06 + rnd() * 0.1;
-      }
-    }
-  },
-
-  /* 책상 + 의자 */
+  /* 화이트 책상 + 회전의자 (윤아방 · 사진 2372·2373) */
   desk(g, W, D, H, it) {
-    const body = colorMat(it.col, { roughness: 0.5 });
-    box(g, W, 0.04, D, body, 0, H - 0.02, 0, { r: 0.01 });
-    box(g, 0.032, H - 0.04, D - 0.04, body, -W / 2 + 0.018, (H - 0.04) / 2, 0, { r: 0.006 });
-    box(g, 0.032, H - 0.04, D - 0.04, body, W / 2 - 0.018, (H - 0.04) / 2, 0, { r: 0.006 });
-    box(g, W * 0.34, H * 0.60, D - 0.05, body, W * 0.22, H * 0.30, 0, { r: 0.01 });
-    for (let i = 0; i < 2; i++) {
-      box(g, W * 0.30, H * 0.24, 0.018, colorMat(shade(it.col, -4), { roughness: 0.45 }), W * 0.22, H * 0.16 + i * H * 0.27, D / 2 - 0.02, { r: 0.005 });
-      box(g, 0.10, 0.012, 0.014, MAT.steel, W * 0.22, H * 0.16 + i * H * 0.27, D / 2 + 0.004, { r: 0.004 });
+    const top = colorMat('#f8f7f3', { roughness: 0.34 });
+    const white = colorMat('#f1f0eb', { roughness: 0.44 });
+    box(g, W, 0.04, D, top, 0, H - 0.02, 0, { r: 0.008 });
+    for (const s of [-1, 1]) box(g, 0.042, H - 0.04, D - 0.06, white, s * (W / 2 - 0.055), (H - 0.04) / 2, 0, { r: 0.005 });
+    box(g, W - 0.16, 0.10, 0.02, white, 0, H - 0.12, -D / 2 + 0.03, { r: 0.004 });
+    box(g, W * 0.32, 0.10, D - 0.10, colorMat('#eeece6', { roughness: 0.45 }), W * 0.22, H - 0.14, 0, { r: 0.005 });
+    // 소품: 스탠드·책·태블릿
+    cyl(g, 0.075, 0.075, 0.012, white, -W * 0.28, H + 0.006, -D * 0.12, 18);
+    cyl(g, 0.010, 0.010, 0.36, MAT.steel, -W * 0.28, H + 0.19, -D * 0.12, 8);
+    const arm = box(g, 0.24, 0.014, 0.03, MAT.steel, -W * 0.28 + 0.11, H + 0.36, -D * 0.12, { r: 0.006 });
+    arm.rotation.z = -0.1;
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.03, 16), white);
+    head.position.set(-W * 0.28 + 0.21, H + 0.345, -D * 0.12); g.add(head);
+    box(g, 0.006, 0.16, 0.22, colorMat('#3a3f44', { roughness: 0.35 }), W * 0.02, H + 0.085, -D * 0.05, { r: 0.004 });
+    box(g, 0.22, 0.03, 0.16, colorMat('#8d9fb5', { roughness: 0.8 }), -W * 0.10, H + 0.017, D * 0.10, { r: 0.003 });
+    swivelChair(g, 0, D / 2 + 0.34, Math.PI, it.seatCol || '#9a9da1', false);
+  },
+
+  /* 화이트 낮은 책장 (윤아방 · 사진 2373) */
+  bookshelf(g, W, D, H, it) {
+    const white = colorMat('#f3f2ed', { roughness: 0.42 });
+    const t = 0.026;
+    const rows = H > 1.2 ? 4 : 3;
+    box(g, W, H, 0.02, colorMat('#f7f6f2', { roughness: 0.6 }), 0, H / 2, -D / 2 + 0.01, { r: 0.003 });
+    for (const s of [-1, 1]) box(g, t, H, D, white, s * (W / 2 - t / 2), H / 2, 0, { r: 0.003 });
+    box(g, W, 0.028, D, white, 0, H - 0.014, 0, { r: 0.003 });
+    box(g, W, 0.03, D, white, 0, 0.015, 0, { r: 0.003 });
+    const cols = Math.max(2, Math.round(W / 0.55));
+    const cw = W / cols;
+    for (let c = 1; c < cols; c++) box(g, 0.022, H, D, white, -W / 2 + cw * c, H / 2, 0, { r: 0.003 });
+    const gap = (H - 0.06) / rows;
+    for (let r = 1; r < rows; r++) box(g, W, 0.02, D - 0.02, white, 0, 0.03 + gap * r, 0, { r: 0.003 });
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      fillBooks(g, -W / 2 + cw * c + 0.04, -W / 2 + cw * (c + 1) - 0.05, 0.04 + gap * r, gap - 0.05, 0.01, D * 0.64, false);
     }
-    // 의자
-    const c = new THREE.Group();
-    c.position.set(-W * 0.16, 0, D / 2 + 0.16); c.rotation.y = Math.PI; g.add(c);
-    const cm = colorMat('#cfc9bd', { roughness: 0.6 });
-    box(c, 0.40, 0.035, 0.40, cm, 0, 0.43, 0, { r: 0.016 });
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(c, 0.013, 0.011, 0.43, MAT.steel, sx * 0.16, 0.215, sz * 0.16, 8);
-    box(c, 0.38, 0.36, 0.028, cm, 0, 0.62, -0.185, { r: 0.014 });
-    // 책상 위 소품
-    box(g, 0.34, 0.012, 0.24, colorMat('#2f3438', { roughness: 0.4 }), -W * 0.16, H + 0.02, D * 0.06, { r: 0.004 });
-    cyl(g, 0.035, 0.03, 0.10, MAT.pot, W * 0.34, H + 0.05, -D * 0.20, 12);
+  },
+
+  /* 건우방 올화이트 책상+책장 세트 (사진 2368) */
+  study(g, W, D, H, it) {
+    const white = colorMat('#f3f2ed', { roughness: 0.44 });
+    const white2 = colorMat('#ecebe6', { roughness: 0.5 });
+    const back = colorMat('#f7f6f2', { roughness: 0.62 });
+    box(g, W, H - 0.03, 0.024, back, 0, (H - 0.03) / 2, -D / 2 + 0.012, { r: 0.003 });
+    for (const s of [-1, 1]) box(g, 0.024, H - 0.03, D, white, s * (W / 2 - 0.012), (H - 0.03) / 2, 0, { r: 0.004 });
+    // 상단 밀폐 수납장
+    const cabY0 = 1.60, cabY1 = H - 0.04;
+    box(g, W, cabY1 - cabY0, D, white2, 0, (cabY0 + cabY1) / 2, 0, { r: 0.004 });
+    const doors = 4, dw = W / doors;
+    for (let i = 0; i < doors; i++) {
+      box(g, dw - 0.012, cabY1 - cabY0 - 0.02, 0.02, white, -W / 2 + dw * (i + 0.5), (cabY0 + cabY1) / 2, D / 2 - 0.006, { r: 0.003 });
+      box(g, 0.007, 0.05, 0.008, colorMat('#cfcdc7', { roughness: 0.6 }), -W / 2 + dw * (i + 0.5), cabY0 + 0.09, D / 2 + 0.004, { r: 0.002, cast: false });
+    }
+    // 좌측 열린 책꽂이 2단
+    const lx0 = -W / 2 + 0.03, lx1 = 0.62;
+    for (const y of [1.04, 1.32]) box(g, lx1 - lx0, 0.022, D - 0.04, white, (lx0 + lx1) / 2, y, 0, { r: 0.003 });
+    fillBooks(g, lx0 + 0.02, lx1 - 0.03, 1.052, 0.26, 0.01, D * 0.66, true);
+    fillBooks(g, lx0 + 0.02, lx1 - 0.03, 1.332, 0.26, 0.01, D * 0.66, true);
+    // 우측 전면 책장
+    const rx0 = 0.64, rx1 = W / 2 - 0.03;
+    box(g, 0.022, 1.60, D, white, rx0, 0.80, 0, { r: 0.003 });
+    for (const y of [0.78, 1.06, 1.34]) box(g, rx1 - rx0, 0.022, D - 0.04, white, (rx0 + rx1) / 2, y, 0, { r: 0.003 });
+    fillBooks(g, rx0 + 0.02, rx1 - 0.03, 0.792, 0.26, 0.01, D * 0.66, true);
+    fillBooks(g, rx0 + 0.02, rx1 - 0.03, 1.072, 0.26, 0.01, D * 0.66, true);
+    fillBooks(g, rx0 + 0.02, rx1 - 0.03, 1.352, 0.24, 0.01, D * 0.66, true);
+    // 우측 하부 2도어 수납장
+    box(g, rx1 - rx0, 0.72, D, white2, (rx0 + rx1) / 2, 0.38, 0, { r: 0.004 });
+    for (const s of [-1, 1]) {
+      box(g, (rx1 - rx0) / 2 - 0.018, 0.66, 0.02, white, (rx0 + rx1) / 2 + s * ((rx1 - rx0) / 4), 0.38, D / 2 - 0.006, { r: 0.003 });
+      box(g, 0.006, 0.10, 0.008, colorMat('#cfcdc7', { roughness: 0.6 }), (rx0 + rx1) / 2 + s * 0.03, 0.60, D / 2 + 0.003, { r: 0.002, cast: false });
+    }
+    // 책상 (앞으로 0.17m)
+    const deskW = 1.76, deskD = D + 0.17;
+    box(g, deskW, 0.045, deskD, colorMat('#f8f7f3', { roughness: 0.34 }), -0.37, 0.745, 0.085, { r: 0.008 });
+    for (const s of [-1, 1]) box(g, 0.04, 0.72, 0.04, white, -0.37 + s * (deskW / 2 - 0.06), 0.36, deskD / 2 - 0.01, { r: 0.005 });
+    box(g, deskW * 0.4, 0.10, deskD - 0.16, white2, -0.37 + deskW * 0.24, 0.665, 0.08, { r: 0.005 });
+    // 책상 위: 모니터·필통·노트·알람
+    box(g, 0.62, 0.36, 0.02, MAT.screen, -0.30, 1.12, -D / 2 + 0.28, { r: 0.006 });
+    box(g, 0.05, 0.22, 0.04, MAT.blackMetal, -0.30, 0.87, -D / 2 + 0.30, { r: 0.006 });
+    box(g, 0.22, 0.02, 0.16, colorMat('#7f93aa', { roughness: 0.7 }), 0.10, 0.775, 0.20, { r: 0.003 });
+    cyl(g, 0.04, 0.038, 0.10, colorMat('#c9d3c0', { roughness: 0.6 }), 0.34, 0.825, 0.10, 14);
+    swivelChair(g, -0.37, deskD / 2 + 0.32, Math.PI, '#8d9094', true);
+  },
+
+  /* 아치형 전신거울 (사진 2372) */
+  mirror(g, W, D, H, it) {
+    const frame = colorMat('#f4f3ef', { roughness: 0.42 });
+    const inner = new THREE.Group();
+    inner.rotation.x = -0.055;
+    g.add(inner);
+    const t = 0.05, r = W / 2 - t / 2;
+    for (const s of [-1, 1]) box(inner, t, H - W / 2, 0.055, frame, s * r, (H - W / 2) / 2, 0, { r: 0.01 });
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(r, t / 2, 8, 26, Math.PI), frame);
+    arch.position.set(0, H - W / 2, 0); arch.castShadow = true; inner.add(arch);
+    box(inner, W - t * 2, H - W / 2, 0.012, MAT.mirror, 0, (H - W / 2) / 2, 0.012, { r: 0.004, cast: false });
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(r - 0.02, 26, 0, Math.PI), MAT.mirror);
+    disc.position.set(0, H - W / 2, 0.014); inner.add(disc);
+  },
+
+  /* 흰 돔 플로어 스탠드 (사진 2372·2378) */
+  lamp(g, W, D, H, it) {
+    cyl(g, 0.155, 0.175, 0.02, MAT.steel, 0, 0.01, 0, 22);
+    cyl(g, 0.011, 0.013, H - 0.26, colorMat('#f7f6f2', { roughness: 0.4 }), 0, (H - 0.26) / 2, 0, 12);
+    const shadeMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.7, emissive: 0xfff4e2, emissiveIntensity: 0.22, side: THREE.DoubleSide });
+    const shade = new THREE.Mesh(new THREE.SphereGeometry(0.22, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), shadeMat);
+    shade.position.set(0, H - 0.20, 0); shade.scale.y = 1.15; shade.castShadow = true; g.add(shade);
+    const glow = new THREE.PointLight(0xfff2de, 0.55, 3.2, 2);
+    glow.position.set(0, H - 0.24, 0); g.add(glow);
+  },
+
+  /* 통기타 (건우방 · 사진 2368) */
+  guitar(g, W, D, H, it) {
+    const body = colorMat('#d9a869', { roughness: 0.34, envMapIntensity: 0.5 });
+    const g1 = sphere(g, 0.20, body, 0, 0.26, 0); g1.scale.set(1.0, 1.15, 0.140);
+    const g2 = sphere(g, 0.155, body, 0, 0.48, 0); g2.scale.set(1.0, 1.0, 0.135);
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.045, 20), colorMat('#2a2018', { roughness: 0.9 }));
+    hole.position.set(0, 0.36, 0.062); g.add(hole);
+    box(g, 0.055, 0.42, 0.028, colorMat('#6b4a2c', { roughness: 0.4 }), 0, 0.75, 0, { r: 0.006 });
+    box(g, 0.085, 0.16, 0.026, colorMat('#3a2a1c', { roughness: 0.45 }), 0, 0.98, 0, { r: 0.006 });
+    for (let i = 0; i < 3; i++) box(g, 0.004, 0.16, 0.004, MAT.steel, -0.02 + i * 0.02, 0.9, 0.016, { r: 0.001, cast: false });
+    // 스탠드
+    for (const s of [-1, 1]) {
+      const leg = box(g, 0.022, 0.42, 0.022, MAT.blackMetal, s * 0.12, 0.20, 0.02, { r: 0.004 });
+      leg.rotation.z = s * 0.16; leg.rotation.x = -0.10;
+    }
+    box(g, 0.30, 0.02, 0.02, MAT.blackMetal, 0, 0.03, 0.02, { r: 0.004 });
+  },
+
+  /* 복도 엔틱 콘솔 (사진 2371) */
+  console(g, W, D, H, it) {
+    const w = MAT.walnut;
+    box(g, W, 0.04, D, w, 0, H - 0.02, 0, { r: 0.008 });
+    box(g, W - 0.10, 0.09, D - 0.09, MAT.walnutDark, 0, H - 0.085, 0, { r: 0.006 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      cyl(g, 0.026, 0.034, H - 0.05, w, sx * (W / 2 - 0.07), (H - 0.05) / 2, sz * (D / 2 - 0.06), 12);
+      sphere(g, 0.036, w, sx * (W / 2 - 0.07), H * 0.45, sz * (D / 2 - 0.06));
+    }
+    box(g, W - 0.16, 0.025, D - 0.10, w, 0, 0.24, 0, { r: 0.005 });
+    box(g, 0.26, 0.05, 0.20, colorMat('#b08d5f', { roughness: 0.6 }), 0.08, H + 0.03, 0, { r: 0.006 });
   },
 
   /* 직접 입력 */
   custom(g, W, D, H, it) {
     box(g, W, H, D, colorMat(it.col, { roughness: 0.55 }), 0, H / 2, 0, { r: 0.02 });
     box(g, W - 0.06, 0.02, D - 0.06, colorMat(shade(it.col, 12), { roughness: 0.4 }), 0, H + 0.01, 0, { r: 0.006 });
-  }
-};
-
-/* =========================================================
-   5-b. .glb 가구 배치 — 바운딩 박스 실측 후 치수·접지 정렬
-   ========================================================= */
-function addModel(g, key, W, D, H, opt) {
-  opt = opt || {};
-  const spec = GLB_SPEC[key];
-  const tpl = GLB[key];
-  if (!spec || !tpl) return false;
-
-  const holder = new THREE.Group();
-  const inst = tpl.clone(true);
-  inst.traverse(o => {
-    if (!o.isMesh) return;
-    o.castShadow = true;
-    o.receiveShadow = true;
-    o.userData.sharedGeometry = true;      // 원본과 지오메트리 공유 → dispose 금지
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    for (const m of mats) {
-      if (!m || !('envMapIntensity' in m)) continue;
-      m.envMapIntensity = (m.metalness || 0) > 0.4 ? 1.25 : 0.65;
-    }
-  });
-
-  holder.rotation.y = opt.ry !== undefined ? opt.ry : (spec.ry || 0);
-  holder.add(inst);
-  g.add(holder);
-  holder.updateMatrixWorld(true);
-
-  const size = new THREE.Box3().setFromObject(holder).getSize(new THREE.Vector3());
-  size.x = Math.max(size.x, 1e-4); size.y = Math.max(size.y, 1e-4); size.z = Math.max(size.z, 1e-4);
-
-  const fit = opt.fit || spec.fit || 'exact';
-  let sx, sy, sz;
-  if (fit === 'uniform') {
-    const k = Math.min(W / size.x, D / size.z, H / size.y);
-    sx = sy = sz = k;
-  } else if (fit === 'soft') {
-    const m = spec.maxStretch || 1.2;
-    const cl = (v) => clamp(v, 1 / m, m);
-    sx = cl(W / size.x); sz = cl(D / size.z); sy = cl(H / size.y);
-  } else {
-    sx = W / size.x; sz = D / size.z; sy = H / size.y;
-  }
-  holder.scale.set(sx, sy, sz);
-  holder.updateMatrixWorld(true);
-
-  const b2 = new THREE.Box3().setFromObject(holder);
-  holder.position.x += (opt.dx || 0) - (b2.min.x + b2.max.x) / 2;
-  holder.position.z += (opt.dz || 0) - (b2.min.z + b2.max.z) / 2;
-  holder.position.y += (opt.dy || 0) - b2.min.y;   // 바닥 y=0 에 착지
-  holder.updateMatrixWorld(true);
-  return true;
-}
-
-/* 종류별 .glb 조립 — 필요한 부속(의자·TV·소품)까지 붙인다. false 면 절차적 메시로 폴백 */
-const GLB_BUILD = {
-  couch(g, W, D, H) {
-    return addModel(g, 'sofa_velvet', W, D, H);
-  },
-
-  table(g, W, D, H) {
-    if (H > 0.62) return false;        // 콘솔·사이드테이블처럼 높은 것은 PBR 메시 폴백
-    if (!addModel(g, 'coffee_table', W, D, H)) return false;
-    box(g, 0.30, 0.035, 0.22, MAT.book2, -W * 0.17, H + 0.018, D * 0.06, { r: 0.005, cast: false });
-    cyl(g, 0.05, 0.042, 0.13, MAT.pot, W * 0.26, H + 0.066, -D * 0.07, 14);
-    return true;
-  },
-
-  tv(g, W, D, H) {
-    if (!addModel(g, 'sideboard', W, D, H)) return false;
-    const tvW = Math.min(1.66, W * 0.70), tvH = tvW * 9 / 16;
-    const z0 = -D * 0.12, y0 = H;
-    box(g, 0.30, 0.018, 0.20, MAT.black, 0, y0 + 0.009, z0, { r: 0.007 });
-    box(g, 0.07, 0.10, 0.05, MAT.black, 0, y0 + 0.065, z0, { r: 0.01 });
-    box(g, tvW + 0.03, tvH + 0.03, 0.04, MAT.black, 0, y0 + 0.12 + tvH / 2, z0, { r: 0.008 });
-    const scr = box(g, tvW, tvH, 0.012, MAT.screen, 0, y0 + 0.12 + tvH / 2, z0 + 0.027, { r: 0.003, cast: false });
-    scr.receiveShadow = false;
-    return true;
-  },
-
-  dining(g, W, D, H) {
-    if (!addModel(g, 'dining_table', W, D, H)) return false;
-    const cw = Math.min(0.46, W * 0.26), ch = Math.min(0.92, H * 1.2);
-    const cx = W * 0.27, cz = D / 2 + 0.30;
-    addModel(g, 'dining_chair', cw, cw * 1.15, ch, { ry: Math.PI, dx: cx, dz: cz });
-    addModel(g, 'dining_chair', cw, cw * 1.15, ch, { ry: Math.PI, dx: -cx, dz: cz });
-    addModel(g, 'dining_chair', cw, cw * 1.15, ch, { ry: 0, dx: cx, dz: -cz });
-    addModel(g, 'dining_chair', cw, cw * 1.15, ch, { ry: 0, dx: -cx, dz: -cz });
-    cyl(g, 0.05, 0.05, 0.16, MAT.pot, 0, H + 0.08, -D * 0.12, 12);
-    cyl(g, 0.09, 0.07, 0.06, colorMat('#e3d9c6'), W * 0.2, H + 0.03, D * 0.16, 14);
-    return true;
-  },
-
-  desk(g, W, D, H) {
-    if (!addModel(g, 'dining_table', W, D, H)) return false;
-    const cw = Math.min(0.46, W * 0.32);
-    addModel(g, 'dining_chair', cw, cw * 1.1, Math.min(0.9, H * 1.18), { ry: 0, dz: D / 2 + 0.28 });
-    box(g, 0.34, 0.012, 0.24, colorMat('#2f3438', { roughness: 0.4 }), -W * 0.16, H + 0.02, D * 0.05, { r: 0.004, cast: false });
-    cyl(g, 0.035, 0.03, 0.10, MAT.pot, W * 0.34, H + 0.05, -D * 0.20, 12);
-    return true;
-  },
-
-  drawer(g, W, D, H) {
-    if (H >= 0.95 && W >= 0.8) return addModel(g, 'drawer', W, D, H);
-    if (W <= 0.9 && D <= 0.7) return addModel(g, 'side_table', W, D, H);
-    return false;   // 가로로 긴 낮은 서랍장은 PBR 메시가 더 자연스럽다
-  },
-
-  bookshelf(g, W, D, H) {
-    if (H < 1.75) return false;        // 낮은 책장은 PBR 메시 폴백이 더 자연스럽다
-    return addModel(g, 'bookshelf', W, D, H);
-  },
-
-  bed(g, W, D, H, it) {
-    if (!it.antique) return false;     // 흰 침대는 린넨 PBR 폴백
-    return addModel(g, 'bed_antique', W, D, H);
   }
 };
 
@@ -1530,10 +1675,13 @@ for (const w of WALLS) {
   const sillCap = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.05, 0.20), MAT.wallTrim);
   sillCap.position.set(0 + OX + 6.75, sill + 0.02, zc + OZ - 0.03);
   sillCap.castShadow = false; sillCap.receiveShadow = true; g.add(sillCap);
-  // 커튼 (셔)
-  const curtainMat = new THREE.MeshStandardMaterial({ color: 0xf3eee4, roughness: 0.95, transparent: true, opacity: 0.92 });
-  for (const [cx, cw] of [[1.1, 1.5], [12.2, 1.4]]) {
-    const c = new THREE.Mesh(new THREE.BoxGeometry(cw, 2.16, 0.06), curtainMat);
+  // 커튼 (안방은 화이트 격자무늬 · 아이방은 라이트 그레이)
+  const gridMat = new THREE.MeshStandardMaterial({ map: curtainGridTex, roughness: 0.95, transparent: true, opacity: 0.96 });
+  gridMat.map.wrapS = gridMat.map.wrapT = THREE.RepeatWrapping;
+  gridMat.map.repeat.set(2.4, 1.6);
+  const greyMat = new THREE.MeshStandardMaterial({ color: 0xd9d7d1, roughness: 0.96, transparent: true, opacity: 0.94 });
+  for (const [cx, cw, mat] of [[1.1, 1.5, gridMat], [12.2, 1.4, greyMat]]) {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(cw, 2.16, 0.06), mat);
     c.position.set(cx + OX, 1.16, zc + OZ - 0.16);
     c.castShadow = true; g.add(c);
   }
@@ -1553,9 +1701,9 @@ for (const d of DOORS) {
   } else {
     const g = new THREE.Group();
     g.position.set(d.x + OX, 1.05, d.z + OZ + d.d / 2);
-    box(g, 0.05, 2.10, d.d, colorMat('#efe9de', { roughness: 0.5 }), 0, 0, 0, { r: 0.012 });
-    box(g, 0.012, 0.92, d.d - 0.14, colorMat('#e3dccf', { roughness: 0.55 }), 0.032, 0.12, 0, { r: 0.004, cast: false });
-    cyl(g, 0.014, 0.014, 0.09, MAT.brass, 0.045, -0.14, d.d / 2 - 0.09, 8).rotation.x = Math.PI / 2;
+    box(g, 0.05, 2.10, d.d, colorMat('#f2f0ea', { roughness: 0.46 }), 0, 0, 0, { r: 0.012 });
+    box(g, 0.012, 0.92, d.d - 0.14, colorMat('#e9e6e0', { roughness: 0.5 }), 0.032, 0.12, 0, { r: 0.004, cast: false });
+    cyl(g, 0.014, 0.014, 0.09, MAT.steel, 0.045, -0.14, d.d / 2 - 0.09, 8).rotation.x = Math.PI / 2;
     world.add(g);
   }
 }
@@ -1570,7 +1718,7 @@ function counterRun(x, z, w, d, h) {
   const n = Math.max(2, Math.round(w / 0.6));
   const pw = (w - 0.04) / n;
   for (let i = 0; i < n; i++) {
-    box(g, pw - 0.012, h - 0.18, 0.02, colorMat('#f6f4ef', { roughness: 0.3 }), -w / 2 + 0.02 + pw * (i + 0.5), (h - 0.10) / 2, d / 2 - 0.03, { r: 0.006 });
+    box(g, pw - 0.012, h - 0.18, 0.02, colorMat('#d9d6cf', { roughness: 0.36 }), -w / 2 + 0.02 + pw * (i + 0.5), (h - 0.10) / 2, d / 2 - 0.03, { r: 0.006 });
     box(g, 0.015, 0.14, 0.016, MAT.steel, -w / 2 + 0.02 + pw * (i + 0.5) + (i % 2 ? -pw / 2 + 0.06 : pw / 2 - 0.06), h * 0.78, d / 2 - 0.014, { r: 0.004 });
   }
   // 발치기
@@ -1585,11 +1733,11 @@ function counterRun(x, z, w, d, h) {
 }
 function upperRun(x, z, w, d, y0, h) {
   const g = new THREE.Group();
-  box(g, w, h, d, MAT.melamine, 0, y0 + h / 2, 0, { r: 0.01 });
+  box(g, w, h, d, MAT.melamineUp, 0, y0 + h / 2, 0, { r: 0.01 });
   const n = Math.max(2, Math.round(w / 0.55));
   const pw = (w - 0.03) / n;
   for (let i = 0; i < n; i++) {
-    box(g, pw - 0.01, h - 0.03, 0.02, colorMat('#f7f5f1', { roughness: 0.3 }), -w / 2 + 0.015 + pw * (i + 0.5), y0 + h / 2, d / 2 - 0.008, { r: 0.005 });
+    box(g, pw - 0.01, h - 0.03, 0.02, colorMat('#f2f0eb', { roughness: 0.34 }), -w / 2 + 0.015 + pw * (i + 0.5), y0 + h / 2, d / 2 - 0.008, { r: 0.005 });
     box(g, 0.012, 0.10, 0.014, MAT.steel, -w / 2 + 0.015 + pw * (i + 0.5), y0 + 0.10, d / 2 + 0.004, { r: 0.003 });
   }
   box(g, w, 0.02, d + 0.02, colorMat('#e6e2d8', { roughness: 0.7 }), 0, y0 - 0.01, 0, { r: 0.005 });
@@ -1622,7 +1770,7 @@ function upperRun(x, z, w, d, y0, h) {
   box(g, 1.85, 0.80, 0.70, MAT.melamine, 0, 0.44, 0, { r: 0.012 });
   box(g, 1.93, 0.05, 0.86, MAT.counter, 0, 0.86, 0.04, { r: 0.012 });
   for (const s of [-1, 1]) {
-    box(g, 0.02, 0.75, 0.68, colorMat('#f3f1ec', { roughness: 0.35 }), s * 0.92, 0.44, 0, { r: 0.005 });
+    box(g, 0.02, 0.75, 0.68, colorMat('#d9d6cf', { roughness: 0.38 }), s * 0.92, 0.44, 0, { r: 0.005 });
   }
   box(g, 1.80, 0.10, 0.64, colorMat('#c9c4b9', { roughness: 0.8 }), 0, 0.05, -0.01, { r: 0.006 });
   world.add(g);
@@ -1665,45 +1813,113 @@ bathroom(11.70, 3.30, 1.80, 2.65);
   world.add(g);
 })();
 
-/* ---------- 고정 소품: 거실 러그 · 펜던트 (실사 텍스처/모델) ---------- */
+/* ---------- 고정 소품: TV 아트월 · 조명 · 팬트리 · 커튼 ---------- */
 function addFixedProps() {
-  // 거실 패브릭 러그
-  if (TEX.rug && TEX.rug.d) {
-    const mat = new THREE.MeshStandardMaterial({
-      map: rep(TEX.rug.d, 1.6, 1.2),
-      normalMap: rep(TEX.rug.n, 1.6, 1.2),
-      roughnessMap: rep(TEX.rug.a, 1.6, 1.2),
-      roughness: 1.0, metalness: 0.0, envMapIntensity: 0.22
-    });
-    const rug = new THREE.Mesh(rboxGeo(2.72, 0.016, 2.00, 0.005), mat);
-    rug.position.set(5.95 + OX, 0.008, 7.32 + OZ);
-    rug.receiveShadow = true;
-    rug.castShadow = false;
-    world.add(rug);
-    // 러그 가장자리 홈(두께감)
-    const edge = new THREE.Mesh(
-      new THREE.BoxGeometry(2.76, 0.008, 2.04),
-      new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 0.95 })
-    );
-    edge.position.set(5.95 + OX, 0.004, 7.32 + OZ);
-    edge.receiveShadow = true;
-    world.add(edge);
-  }
+  // 1) 거실 TV 아트월 — 라이트 그레이 대리석 대판 타일 (사진 2377)
+  (function artWall() {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.035, WALL_H, 3.32), MAT.artWall);
+    panel.position.set(7.748 + OX, WALL_H / 2, 7.46 + OZ);
+    panel.castShadow = false; panel.receiveShadow = true;
+    world.add(panel);
+    box(world, 0.045, 0.018, 3.32, colorMat('#cfccc6', { roughness: 0.5 }), 7.748 + OX, WALL_H - 0.008, 7.46 + OZ, { r: 0.002, cast: false });
+  })();
 
-  // 식탁 · 아일랜드 펜던트
-  for (const [x, z] of [[5.58, 3.60], [5.28, 2.10]]) {
-    const g = new THREE.Group();
-    g.position.set(x + OX, WALL_H - 0.02, z + OZ);
-    world.add(g);
-    if (!addModel(g, 'pendant', 0.52, 0.52, 0.82, { fit: 'uniform' })) {
-      // 모델이 없으면 간단한 조명기구로 대신
-      cyl(g, 0.02, 0.02, 0.55, MAT.black, 0, -0.28, 0, 8);
-      const shade = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), MAT.white);
-      shade.position.set(0, -0.68, 0);
-      shade.scale.y = 0.72;
-      g.add(shade);
+  // 2) 아트월 벽시계 (사진 2377 우측)
+  (function clock() {
+    const faceTex = canvasTexture(256, 256, (ctx, W, H) => {
+      ctx.fillStyle = '#fbfaf7'; ctx.beginPath(); ctx.arc(W / 2, H / 2, W / 2 - 2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#2c2d30'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.strokeStyle = '#6a6a66';
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * Math.PI * 2;
+        ctx.lineWidth = i % 3 === 0 ? 5 : 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 + Math.cos(a) * (W / 2 - 22), H / 2 + Math.sin(a) * (W / 2 - 22));
+        ctx.lineTo(W / 2 + Math.cos(a) * (W / 2 - 10), H / 2 + Math.sin(a) * (W / 2 - 10));
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#26272a'; ctx.lineCap = 'round';
+      ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(W / 2, H / 2);
+      ctx.lineTo(W / 2 + Math.cos(-1.05) * 52, H / 2 + Math.sin(-1.05) * 52); ctx.stroke();
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W / 2, H / 2);
+      ctx.lineTo(W / 2 + Math.cos(0.6) * 74, H / 2 + Math.sin(0.6) * 74); ctx.stroke();
+    });
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.17, 30), new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.5 }));
+    face.rotation.y = -Math.PI / 2;
+    face.position.set(7.72 + OX, 1.76, 8.74 + OZ);
+    world.add(face);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.014, 8, 30), MAT.blackMetal);
+    rim.rotation.y = Math.PI / 2; rim.position.set(7.715 + OX, 1.76, 8.74 + OZ);
+    world.add(rim);
+  })();
+
+  // 3) 천장 조명 — 거실 코브 간접조명 + 방별 사각 LED + 주방 선형 LED (1인칭에서만)
+  (function ceilingFixtures() {
+    const emit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5e6, emissiveIntensity: 1.3, roughness: 0.5 });
+    const trim = colorMat('#f1efea', { roughness: 0.5 });
+    const y = -0.048;
+    // 거실 코브(간접조명)
+    const cx0 = 3.95, cx1 = 7.55, cz0 = 5.05, cz1 = 9.40;
+    box(ceiling, cx1 - cx0, 0.02, 0.065, emit, (cx0 + cx1) / 2 + OX, y, cz0 + OZ, { r: 0.002, cast: false });
+    box(ceiling, cx1 - cx0, 0.02, 0.065, emit, (cx0 + cx1) / 2 + OX, y, cz1 + OZ, { r: 0.002, cast: false });
+    box(ceiling, 0.065, 0.02, cz1 - cz0, emit, cx0 + OX, y, (cz0 + cz1) / 2 + OZ, { r: 0.002, cast: false });
+    box(ceiling, 0.065, 0.02, cz1 - cz0, emit, cx1 + OX, y, (cz0 + cz1) / 2 + OZ, { r: 0.002, cast: false });
+    // 방별 사각 면발광 (안방·아이방·주방)
+    for (const [x, z] of [[1.75, 6.35], [9.15, 8.05], [12.05, 8.35], [5.55, 2.05]]) {
+      box(ceiling, 0.64, 0.028, 0.64, trim, x + OX, y, z + OZ, { r: 0.01, cast: false });
+      box(ceiling, 0.56, 0.02, 0.56, emit, x + OX, y - 0.004, z + OZ, { r: 0.008, cast: false });
     }
-  }
+    // 주방 선형 LED 2줄 (사진 2379)
+    for (const z of [0.78, 1.62]) box(ceiling, 1.5, 0.024, 0.085, emit, 5.55 + OX, y, z + OZ, { r: 0.002, cast: false });
+  })();
+
+  // 4) 식탁 위 사각 링 LED 펜던트 (사진 2376)
+  (function pendant() {
+    const g = new THREE.Group();
+    g.position.set(5.55 + OX, WALL_H, 3.40 + OZ);
+    world.add(g);
+    const emit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8ef, emissiveIntensity: 1.6, roughness: 0.4 });
+    box(g, 0.17, 0.045, 0.17, colorMat('#f0eee9', { roughness: 0.45 }), 0, -0.025, 0, { r: 0.006 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.0035, 0.0035, 0.42, MAT.steel, sx * 0.20, -0.23, sz * 0.15, 6);
+    const w = 0.94, d = 0.62, py = -0.45;
+    box(g, w, 0.052, 0.034, emit, 0, py, -d / 2, { r: 0.004 });
+    box(g, w, 0.052, 0.034, emit, 0, py, d / 2, { r: 0.004 });
+    box(g, 0.034, 0.052, d, emit, -w / 2, py, 0, { r: 0.004 });
+    box(g, 0.034, 0.052, d, emit, w / 2, py, 0, { r: 0.004 });
+    const lp = new THREE.PointLight(0xfff2e2, 0.45, 4.2, 2);
+    lp.position.set(0, py - 0.08, 0); g.add(lp);
+  })();
+
+  // 5) 화이트 팬트리 수납장 — 검정 홈 라인 (사진 2375·2376)
+  (function pantry() {
+    const g = new THREE.Group();
+    const white = colorMat('#f3f2ee', { roughness: 0.36 });
+    const dark = colorMat('#2b2c2e', { roughness: 0.5 });
+    const oak = colorMat('#cfc4b1', { roughness: 0.42 });
+    const x0 = 6.66, x1 = 7.26, z0 = 0.24, z1 = 3.22, h = 2.22;
+    box(g, x1 - x0, h, z1 - z0, white, (x0 + x1) / 2 + OX, h / 2, (z0 + z1) / 2 + OZ, { r: 0.006 });
+    // 검정 홈(틈새)
+    box(g, 0.014, h - 0.04, z1 - z0, dark, x0 - 0.004 + OX, h / 2, (z0 + z1) / 2 + OZ, { r: 0.001, cast: false });
+    const cols = 4, rows = 3, cw = (z1 - z0) / cols, rh = h / rows;
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        const zc = z0 + cw * (c + 0.5), yc = rh * (r + 0.5);
+        box(g, 0.02, rh - 0.02, cw - 0.02, white, x0 - 0.018 + OX, yc, zc + OZ, { r: 0.002 });
+      }
+    }
+    // 상단 오크 마감
+    box(g, x1 - x0 + 0.03, 0.05, z1 - z0 + 0.03, oak, (x0 + x1) / 2 + OX, h + 0.025, (z0 + z1) / 2 + OZ, { r: 0.005 });
+    world.add(g);
+  })();
+
+  // 6) 남측 창 화이트 롤블라인드 (거실·아이방)
+  (function blinds() {
+    const blind = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.92 });
+    for (const [x, w] of [[4.6, 2.9], [8.6, 1.4], [11.4, 1.3]]) {
+      box(world, w, 0.62, 0.028, blind, x + OX, 2.03, 9.695 + OZ, { r: 0.004, cast: false });
+      box(world, w, 0.05, 0.05, colorMat('#e9e6df', { roughness: 0.6 }), x + OX, 2.36, 9.68 + OZ, { r: 0.006, cast: false });
+    }
+  })();
 }
 
 /* ---------- 방 이름 라벨 (탑뷰) ---------- */
@@ -1769,21 +1985,10 @@ function buildItemObject(it) {
   const g = new THREE.Group();
   const W = it.w / 1000, D = it.d / 1000, H = it.h / 1000;
 
-  // 1) 실사 .glb 모델 우선 (실패하면 아래 절차적 고디테일 PBR 메시로 폴백)
-  let made = false;
-  const glbFn = (it.model === 'none') ? null : GLB_BUILD[it.kind];
-  if (glbFn) {
-    try { made = glbFn(g, W, D, H, it) === true; }
-    catch (e) { console.warn('.glb 배치 실패', it.kind, e); made = false; }
-    if (!made) { while (g.children.length) g.remove(g.children[0]); }
-  }
-
-  // 2) 절차적 폴백
-  if (!made) {
-    const fn = BUILD[it.kind] || BUILD.custom;
-    try { fn(g, W, D, H, it); }
-    catch (e) { console.warn('build fail', it.kind, e); BUILD.custom(g, W, D, H, it); }
-  }
+  // 실제 사진에서 뽑은 색·형태 그대로 절차적 PBR 메시로 제작
+  const fn = BUILD[it.kind] || BUILD.custom;
+  try { fn(g, W, D, H, it); }
+  catch (e) { console.warn('build fail', it.kind, e); BUILD.custom(g, W, D, H, it); }
   // 바닥 접지 그림자 (부드러운 AO 느낌)
   const fd0 = footprint(it);
   const blob = new THREE.Mesh(
@@ -1854,8 +2059,8 @@ function save() {
   try {
     const plain = items.map(it => ({
       id: it.id, kind: it.kind, name: it.name, w: it.w, d: it.d, h: it.h,
-      x: it.x, y: it.y, rot: it.rot, col: it.col, model: it.model,
-      padCol: it.padCol, antique: it.antique, panels: it.panels, mirrorIdx: it.mirrorIdx, tall: it.tall
+      x: it.x, y: it.y, rot: it.rot, col: it.col, style: it.style, pattern: it.pattern,
+      padCol: it.padCol, panels: it.panels, mirrorIdx: it.mirrorIdx
     }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(plain));
   } catch (e) { /* 저장 실패 무시 */ }
@@ -2309,7 +2514,7 @@ function addFromCatalog(c) {
   const it = {
     id: nextId++, kind: c.kind, name: c.name, w: c.w, d: c.d, h: c.h,
     x: Math.round(spot.x), y: Math.round(spot.y), rot: 0, col: c.col,
-    padCol: c.padCol, antique: c.antique, panels: c.panels
+    style: c.style, pattern: c.pattern, panels: c.panels
   };
   addItemToScene(it);
   updateStats();
