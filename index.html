@@ -209,6 +209,8 @@
     position:absolute;inset:0;pointer-events:none;z-index:24;
   }
   .walk-ui.hidden{display:none;}
+  body.walking .rail{display:none;}
+  body.walking .info-pill{opacity:.86;}
   .pad{
     position:absolute;left:14px;bottom:calc(96px + var(--safe-b));
     width:132px;height:132px;pointer-events:auto;
@@ -1345,6 +1347,17 @@ function labelSprite(text, wm) {
   sp.scale.set(wm, wm * c.height / c.width, 1);
   return sp;
 }
+// 천장 (1인칭에서만 보이게)
+const ceiling = new THREE.Mesh(
+  new THREE.BoxGeometry(PLAN_W + 0.1, 0.06, PLAN_H + 0.1),
+  new THREE.MeshStandardMaterial({ color: 0xf7f3ec, roughness: 0.95 })
+);
+ceiling.position.set(0, WALL_H + 0.03, 0);
+ceiling.castShadow = false;
+ceiling.receiveShadow = true;
+ceiling.visible = false;
+world.add(ceiling);
+
 const roomLabels = new THREE.Group();
 roomLabels.visible = false;
 world.add(roomLabels);
@@ -1621,6 +1634,8 @@ function setView(v) {
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   roomLabels.visible = (v === 'top');
+  ceiling.visible = (v === 'walk');
+  document.body.classList.toggle('walking', v === 'walk');
   $('walkUI').classList.toggle('hidden', v !== 'walk');
   $('hint').classList.add('gone');
 
