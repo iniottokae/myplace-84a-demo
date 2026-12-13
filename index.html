@@ -2018,6 +2018,7 @@ function boot() {
     it.id = it.id || nextId++;
     addItemToScene(it);
   }
+  window.__mp = { scene, renderer, sun, camera, controls, items, state };
   updateStats();
   resize();
   // 화면 비율에 맞춘 전체 3D 뷰로 천천히 들어오기
