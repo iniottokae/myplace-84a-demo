@@ -434,7 +434,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.04;
+renderer.toneMappingExposure = 0.92;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -460,10 +460,10 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xffffff, 0xcfc2ae, 0.95);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xc3b5a0, 0.62);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xfff0d6, 3.15);
+const sun = new THREE.DirectionalLight(0xfff0d6, 2.55);
 sun.position.set(6.5, 9.5, 17.5);
 sun.target.position.set(0, 0, -1.5);
 sun.castShadow = true;
@@ -476,11 +476,11 @@ sun.shadow.normalBias = 0.022;
 sun.shadow.radius = 3.4;
 scene.add(sun, sun.target);
 
-const fill = new THREE.DirectionalLight(0xdfe9ff, 0.5);
+const fill = new THREE.DirectionalLight(0xdfe9ff, 0.34);
 fill.position.set(-11, 7, -9);
 scene.add(fill);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.18));
+scene.add(new THREE.AmbientLight(0xffffff, 0.10));
 
 // 따뜻한 실내등 (그림자 없이 분위기만)
 [[3.2, 2.28, 1.4, 0xffd9b0, 9], [3.0, 2.28, 5.6, 0xffe2c4, 8], [-3.4, 2.28, 4.6, 0xffdcb8, 7],
@@ -522,10 +522,10 @@ function canvasTexture(w, h, draw) {
 // 강마루 (오크 플랭크)
 const woodTex = canvasTexture(1024, 1024, (ctx, W, H) => {
   const rows = 7, rh = H / rows;
-  ctx.fillStyle = '#d9c3a1'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#c6a880'; ctx.fillRect(0, 0, W, H);
   for (let r = 0; r < rows; r++) {
-    const l = 66 + rnd() * 9;               // lightness
-    const px = `hsl(${31 + rnd() * 5}, ${30 + rnd() * 7}%, ${l}%)`;
+    const l = 58 + rnd() * 9;               // lightness
+    const px = `hsl(${30 + rnd() * 5}, ${34 + rnd() * 8}%, ${l}%)`;
     ctx.fillStyle = px;
     ctx.fillRect(0, r * rh, W, rh - 1.5);
     // 나뭇결
@@ -573,7 +573,7 @@ const tileTex = canvasTexture(512, 512, (ctx, W, H) => {
 });
 
 const MAT = {
-  wall:      new THREE.MeshStandardMaterial({ color: 0xf8f5f0, roughness: 0.94 }),
+  wall:      new THREE.MeshStandardMaterial({ color: 0xf4f0e9, roughness: 0.95 }),
   wallTrim:  new THREE.MeshStandardMaterial({ color: 0xf0ebe1, roughness: 0.85 }),
   slab:      new THREE.MeshStandardMaterial({ color: 0xded8ce, roughness: 0.9 }),
   floorWood: new THREE.MeshPhysicalMaterial({ map: woodTex, roughness: 0.4, metalness: 0.0, clearcoat: 0.35, clearcoatRoughness: 0.55, envMapIntensity: 0.55 }),
@@ -1551,7 +1551,7 @@ function fovH() {
 function overviewPose() {
   const v = camera.fov * D2R, h = fovH();
   const R = Math.hypot(PLAN_W, PLAN_H) / 2 * 1.04;
-  const d = R / Math.tan(Math.min(v, h) / 2) * 0.86;
+  const d = R / Math.tan(Math.min(v, h) / 2) * 0.72;
   const dir = new THREE.Vector3(0.52, 1.0, 0.84).normalize();
   const tgt = new THREE.Vector3(0.05, 0.45, 0.45);
   return { pos: tgt.clone().add(dir.multiplyScalar(d)), tgt };
