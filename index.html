@@ -2535,7 +2535,7 @@ function updateSnapFX(dt) {
   for (const s of snapSlots) {
     if (s.on) { s.life += dt; s.target = 0.58 + 0.42 * Math.exp(-7 * s.life); }
     else s.target = 0;
-    s.m.opacity += (s.target - s.m.opacity) * Math.min(1, dt * 20);
+    s.m.opacity += (s.target - s.m.opacity) * Math.min(1, dt * (s.on ? 20 : 7));
     if (!s.on && s.m.opacity < 0.02) { s.mesh.visible = false; s.m.opacity = 0; }
   }
 }
