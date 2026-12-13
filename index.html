@@ -1642,7 +1642,7 @@ function overviewPose() {
 function topPose() {
   const dir = new THREE.Vector3(0, 1, 0.028).normalize();
   const tgt = new THREE.Vector3(0, 0, 0);
-  const d = fitDistance(dir, tgt, 1.07);
+  const d = fitDistance(dir, tgt, 1.07) * 1.18;
   return { pos: tgt.clone().addScaledVector(dir, d), tgt };
 }
 
