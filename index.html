@@ -728,7 +728,7 @@ function quiltTex(base, stitch) {
 }
 const quiltBlueTex = quiltTex('#87abbe', 'rgba(118,150,166,0.22)');
 const quiltMintTex = quiltTex('#d7e8dd', 'rgba(150,186,168,0.30)');
-const quiltYellowTex = quiltTex('#eee3ae', 'rgba(206,190,132,0.30)');
+const quiltYellowTex = quiltTex('#efe0a2', 'rgba(206,186,124,0.30)');
 
 // 8) 안방 이불 — 크림 바탕에 작은 꽃무늬
 const floralTex = canvasTexture(512, 512, (ctx, W, H) => {
@@ -815,7 +815,7 @@ const MAT = {
   chrome:    new THREE.MeshStandardMaterial({ color: 0xdadcdd, roughness: 0.16, metalness: 1.0, envMapIntensity: 1.4 }),
   steel:     new THREE.MeshStandardMaterial({ color: 0xb2b6b8, roughness: 0.32, metalness: 0.92, envMapIntensity: 1.1 }),
   brass:     new THREE.MeshStandardMaterial({ color: 0xbd9257, roughness: 0.34, metalness: 1.0, envMapIntensity: 1.2 }),
-  mirror:    new THREE.MeshStandardMaterial({ color: 0xdde7ec, roughness: 0.04, metalness: 1.0, envMapIntensity: 1.6 }),
+  mirror:    new THREE.MeshStandardMaterial({ color: 0xeef3f6, roughness: 0.035, metalness: 1.0, envMapIntensity: 2.6 }),
   screen:    new THREE.MeshStandardMaterial({ color: 0x090b0e, roughness: 0.09, metalness: 0.55, emissive: 0x0a1118, emissiveIntensity: 0.8, envMapIntensity: 1.2 }),
   black:     new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.55 }),
   blackMetal:new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: 0.38, metalness: 0.7, envMapIntensity: 0.8 }),
@@ -846,7 +846,7 @@ Object.values(MAT).forEach(m => {
   if (!m || !('envMapIntensity' in m)) return;
   m.envMapIntensity = (m.metalness || 0) > 0.5 ? 1.15 : 0.10;
 });
-MAT.mirror.envMapIntensity = 1.5;
+MAT.mirror.envMapIntensity = 2.6;
 MAT.glass.envMapIntensity = 1.3;
 MAT.screen.envMapIntensity = 1.0;
 
@@ -898,9 +898,16 @@ function leatherMat(hex) {
 }
 
 // 누빔·꽃무늬·체크 원단
-function fabricFrom(tex, hex, rough) {
+function fabricFrom(tex, hex, rough, rx, ry) {
+  let map = tex;
+  if (rx) {
+    map = tex.clone();
+    map.needsUpdate = true;
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(rx, ry || 1);
+  }
   const m = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(hex || '#ffffff'), map: tex, roughness: rough === undefined ? 0.94 : rough,
+    color: new THREE.Color(hex || '#ffffff'), map: map, roughness: rough === undefined ? 0.94 : rough,
     metalness: 0.0, envMapIntensity: 0.2
   });
   return m;
@@ -1028,7 +1035,7 @@ const CATALOG = [
   { kind: 'table',    icon: '🪵', name: '애쉬 거실 테이블',  w: 1600, d: 800,  h: 420 },
   { kind: 'tv',       icon: '📺', name: '크림 TV 거실장',    w: 2400, d: 450,  h: 520 },
   { kind: 'purifier', icon: '🌀', name: '공기청정기',       w: 380,  d: 380,  h: 1050 },
-  { kind: 'dining',   icon: '🍽️', name: '세라믹 6인 식탁',   w: 1900, d: 950,  h: 750 },
+  { kind: 'dining',   icon: '🍽️', name: '세라믹 6인 식탁',   w: 1850, d: 900,  h: 750 },
   { kind: 'fridge',   icon: '🧊', name: '4도어 냉장고',     w: 1820, d: 720,  h: 1850 },
   { kind: 'washer',   icon: '🧺', name: '세탁·건조기',      w: 700,  d: 800,  h: 1900 },
   { kind: 'bed',      icon: '🛏️', name: '클래식 월넛 침대',  w: 1800, d: 2150, h: 1150, style: 'classic' },
@@ -1072,7 +1079,7 @@ const DEFAULT_ITEMS = [
   { id: 17, kind: 'wardrobe', name: '건우방 화이트 붙박이장',   w: 1600, d: 600,  h: 2250, x: 7850, y: 7300, rot: 90, panels: 4 },
   { id: 18, kind: 'guitar',   name: '통기타',                  w: 420,  d: 220,  h: 1050, x: 8000, y: 9100, rot: 0 },
   // 윤아방 (사진 2372·2373)
-  { id: 19, kind: 'bed',      name: '화이트 싱글 침대 (연노랑)',  w: 1100, d: 2000, h: 950, x: 12250, y: 7600, rot: 0, pattern: 'checkYellow' },
+  { id: 19, kind: 'bed',      name: '화이트 싱글 침대 (연노랑)',  w: 1100, d: 2000, h: 950, x: 12250, y: 7600, rot: 0, pattern: 'quiltYellow' },
   { id: 20, kind: 'desk',     name: '화이트 책상',              w: 1300, d: 600,  h: 740,  x: 10850, y: 6050, rot: 0 },
   { id: 21, kind: 'bookshelf',name: '화이트 낮은 책장',         w: 1500, d: 350,  h: 1000, x: 10600, y: 6900, rot: 90 },
   { id: 22, kind: 'mirror',   name: '아치형 전신거울',          w: 620,  d: 140,  h: 1750, x: 10600, y: 9050, rot: 90 }
@@ -1333,6 +1340,7 @@ const BUILD = {
       for (const s of [-1, 1]) {
         box(g, (W - 0.28) / 2 - 0.035, hbH - 0.88, 0.045, MAT.walnutDark, s * (W / 4 - 0.035), 0.74 + (hbH - 0.90) / 2, -D / 2 + 0.052, { r: 0.01 });
       }
+      box(g, 0.065, hbH - 0.88, 0.05, w, 0, 0.74 + (hbH - 0.90) / 2, -D / 2 + 0.05, { r: 0.01 });
       // 중앙 카빙 크레스트
       const crest = sphere(g, 0.085, w, 0, hbH - 0.055, -D / 2 + 0.075);
       crest.scale.set(1.95, 0.50, 0.45);
@@ -1353,12 +1361,13 @@ const BUILD = {
       for (const s of [-1, 1]) box(g, 0.035, 0.34, D * 0.76, pad, s * (W / 2 - 0.075), 0.44, -D * 0.03, { r: 0.012 });
       box(g, W - 0.10, 0.026, 0.26, linenMat('#fbfaf6'), 0, 0.665, -D * 0.06, { r: 0.012 });
       // 꽃무늬 이불 (발치에 접어 올린 모습)
-      const fl = fabricFrom(floralTex, '#ffffff', 0.96);
+      const fl = fabricFrom(floralTex, '#ffffff', 0.96, 3.6, 1);
       box(g, W - 0.06, 0.13, 0.46, fl, 0, 0.66, D * 0.28, { r: 0.045 });
       box(g, W - 0.12, 0.10, 0.30, fl, 0, 0.71, D * 0.20, { r: 0.04 });
       // 베개
+      const flP = fabricFrom(floralTex, '#ffffff', 0.96, 1.6, 0.8);
       for (const s of [-1, 1]) {
-        const p = box(g, W * 0.40, 0.17, 0.30, fl, s * W * 0.23, 0.72, -D / 2 + 0.36, { r: 0.035 });
+        const p = box(g, W * 0.40, 0.17, 0.30, flP, s * W * 0.23, 0.72, -D / 2 + 0.36, { r: 0.035 });
         p.rotation.x = -0.26;
       }
       const p0 = box(g, W * 0.34, 0.15, 0.26, linenMat('#fbfaf6'), 0, 0.75, -D / 2 + 0.48, { r: 0.03 });
@@ -1376,8 +1385,8 @@ const BUILD = {
     }
     box(g, W - 0.16, 0.22, D - 0.34, linenMat('#fdfcf9'), 0, 0.42, 0.06, { r: 0.05 });
     // 패드 (민트 체크 / 연노랑)
-    const pt = it.pattern === 'checkYellow' ? checkYellowTex : (it.pattern === 'checkMint' ? checkMintTex : quiltYellowTex);
-    const padM = fabricFrom(pt, '#ffffff', 0.95);
+    const pt = it.pattern === 'checkYellow' ? checkYellowTex : (it.pattern === 'checkMint' ? checkMintTex : (it.pattern === 'quiltYellow' ? quiltYellowTex : quiltYellowTex));
+    const padM = fabricFrom(pt, '#ffffff', 0.95, 4.0, 2.6);
     box(g, W - 0.10, 0.075, D * 0.62, padM, 0, 0.55, D * 0.16, { r: 0.03 });
     for (const s of [-1, 1]) box(g, 0.03, 0.26, D * 0.58, padM, s * (W / 2 - 0.045), 0.42, D * 0.17, { r: 0.01 });
     // 흰 이불 접어 두기
@@ -1501,9 +1510,9 @@ const BUILD = {
     }
     // 좌측 열린 책꽂이 2단
     const lx0 = -W / 2 + 0.03, lx1 = 0.62;
-    for (const y of [1.04, 1.32]) box(g, lx1 - lx0, 0.022, D - 0.04, white, (lx0 + lx1) / 2, y, 0, { r: 0.003 });
-    fillBooks(g, lx0 + 0.02, lx1 - 0.03, 1.052, 0.26, 0.01, D * 0.66, true);
-    fillBooks(g, lx0 + 0.02, lx1 - 0.03, 1.332, 0.26, 0.01, D * 0.66, true);
+    for (const y of [1.14, 1.40]) box(g, lx1 - lx0, 0.022, D - 0.04, white, (lx0 + lx1) / 2, y, 0, { r: 0.003 });
+    fillBooks(g, lx0 + 0.02, lx1 - 0.03, 1.152, 0.24, 0.01, D * 0.66, true);
+    fillBooks(g, lx0 + 0.02, lx1 - 0.03, 1.412, 0.17, 0.01, D * 0.66, true);
     // 우측 전면 책장
     const rx0 = 0.64, rx1 = W / 2 - 0.03;
     box(g, 0.022, 1.60, D, white, rx0, 0.80, 0, { r: 0.003 });
@@ -1523,8 +1532,8 @@ const BUILD = {
     for (const s of [-1, 1]) box(g, 0.04, 0.72, 0.04, white, -0.37 + s * (deskW / 2 - 0.06), 0.36, deskD / 2 - 0.01, { r: 0.005 });
     box(g, deskW * 0.4, 0.10, deskD - 0.16, white2, -0.37 + deskW * 0.24, 0.665, 0.08, { r: 0.005 });
     // 책상 위: 모니터·필통·노트·알람
-    box(g, 0.62, 0.36, 0.02, MAT.screen, -0.30, 1.12, -D / 2 + 0.28, { r: 0.006 });
-    box(g, 0.05, 0.22, 0.04, MAT.blackMetal, -0.30, 0.87, -D / 2 + 0.30, { r: 0.006 });
+    box(g, 0.46, 0.28, 0.02, MAT.screen, -0.30, 0.95, -D / 2 + 0.28, { r: 0.006 });
+    box(g, 0.05, 0.17, 0.04, MAT.blackMetal, -0.30, 0.82, -D / 2 + 0.30, { r: 0.004 });
     box(g, 0.22, 0.02, 0.16, colorMat('#7f93aa', { roughness: 0.7 }), 0.10, 0.775, 0.20, { r: 0.003 });
     cyl(g, 0.04, 0.038, 0.10, colorMat('#c9d3c0', { roughness: 0.6 }), 0.34, 0.825, 0.10, 14);
     swivelChair(g, -0.37, deskD / 2 + 0.32, Math.PI, '#8d9094', true);
