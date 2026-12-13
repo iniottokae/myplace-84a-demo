@@ -64,6 +64,11 @@
     white-space:nowrap;transition:background .16s,color .16s;
   }
   .views button.active{background:#fff;color:var(--ink);box-shadow:var(--shadow-s);}
+  /* 1인칭은 이 데모의 핵심 시점 — 늘 눈에 띄게 */
+  .views button.hi{color:var(--accent-ink);background:rgba(191,98,57,.13);}
+  .views button.hi::before{content:'◉';font-size:8px;margin-right:2px;vertical-align:1px;}
+  .views button.hi.active{background:var(--accent);color:#fff;box-shadow:var(--shadow-s);}
+  .views button.hi.active::before{content:'●';}
   @media (max-width:420px){
     .brand-sub{display:none;}
     .views button{font-size:11px;padding:6px 7px;}
@@ -235,17 +240,37 @@
   .pad .up{grid-area:1/2/2/3;} .pad .left{grid-area:2/1/3/2;}
   .pad .right{grid-area:2/3/3/4;} .pad .down{grid-area:3/2/4/3;}
   .pad .center{grid-area:2/2/3/3;background:transparent;border:0;box-shadow:none;font-size:9px;color:var(--muted);font-weight:700;}
-  .rooms{
-    position:absolute;right:12px;bottom:calc(96px + var(--safe-b));
-    display:flex;flex-direction:column;gap:5px;pointer-events:auto;
+  /* 관람 스팟 바 — 1인칭에서 실제로 걸어 다니며 서는 9곳 */
+  .spotbar{
+    position:absolute;left:0;right:0;bottom:0;pointer-events:auto;
+    display:flex;align-items:center;gap:6px;
+    padding:10px 10px calc(9px + var(--safe-b));
+    background:linear-gradient(to top, rgba(248,246,242,.97) 42%, rgba(248,246,242,.74) 78%, rgba(248,246,242,0));
   }
-  .rooms button{
-    appearance:none;border:1px solid rgba(255,255,255,.7);
-    background:rgba(255,255,255,.88);backdrop-filter:blur(8px);
-    border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;
-    box-shadow:var(--shadow-s);white-space:nowrap;
+  .spot-nav{
+    appearance:none;flex:0 0 auto;width:30px;height:34px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.95);
+    box-shadow:var(--shadow-s);font-size:15px;font-weight:800;color:var(--ink-2);line-height:1;
+    display:flex;align-items:center;justify-content:center;
   }
-  .rooms button:active{background:var(--accent);color:#fff;}
+  .spot-nav:active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .spots{
+    display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;flex:1 1 auto;min-width:0;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+    padding:2px 1px;scrollbar-width:none;
+  }
+  .spots::-webkit-scrollbar{display:none;}
+  .spot{
+    appearance:none;flex:0 0 auto;scroll-snap-align:center;
+    border:1px solid rgba(29,26,22,.09);background:rgba(255,255,255,.96);
+    border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:700;
+    color:var(--ink-2);cursor:pointer;white-space:nowrap;box-shadow:var(--shadow-s);
+    display:flex;align-items:center;gap:5px;transition:background .14s,color .14s;
+  }
+  .spot i{font-style:normal;font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em;}
+  .spot.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .spot.on i{color:rgba(255,255,255,.82);}
+  .spot:active{transform:scale(.98);}
   .walk-hint{
     position:absolute;left:50%;transform:translateX(-50%);
     top:12px;padding:6px 12px;border-radius:999px;
@@ -285,6 +310,28 @@
     .sel-card{right:16px;bottom:16px;width:320px;}
     .rail{left:16px;bottom:16px;}
     .info-pill{left:16px;top:14px;}
+    .spotbar{padding:10px 16px calc(10px + var(--safe-b));}
+    .spot{padding:8px 14px;font-size:12px;}
+  }
+
+  /* ---------- 좁은 폰 화면: 3D를 덜 가리는 컴팩트 UI ---------- */
+  @media (max-width:640px){
+    header{padding:6px 10px;gap:6px;}
+    .brand-title{font-size:13px;letter-spacing:.10em;}
+    .brand-sub{font-size:10px;}
+    .views{padding:2px;border-radius:10px;}
+    .views button{font-size:11px;padding:5px 8px;border-radius:8px;}
+    .info-pill{left:8px;top:8px;padding:6px 9px;font-size:9.5px;max-width:56vw;border-radius:10px;line-height:1.3;}
+    .hint{max-width:calc(100% - 30px);font-size:10.5px;padding:7px 12px;bottom:calc(66px + var(--safe-b));}
+    .walk-hint{font-size:9.5px;padding:5px 10px;top:8px;}
+    body.walking .info-pill{display:none;}
+    .pad{left:10px;width:104px;height:104px;gap:4px;bottom:calc(64px + var(--safe-b));}
+    .pad button{border-radius:10px;font-size:13px;}
+    .pad .center{font-size:8px;}
+    .spotbar{gap:5px;padding:8px 8px calc(8px + var(--safe-b));}
+    .spot{padding:6px 10px;font-size:11px;gap:4px;}
+    .spot i{font-size:9px;}
+    .spot-nav{width:28px;height:32px;}
   }
 </style>
 </head>
@@ -300,7 +347,7 @@
     </div>
     <div class="views" role="group" aria-label="시점 전환">
       <button data-view="3d" class="active" aria-pressed="true">전체 3D</button>
-      <button data-view="walk" aria-pressed="false">1인칭</button>
+      <button data-view="walk" class="hi" aria-pressed="false">1인칭</button>
       <button data-view="top" aria-pressed="false">탑뷰</button>
     </div>
   </header>
@@ -344,7 +391,7 @@
       </div>
 
       <div class="walk-ui hidden" id="walkUI">
-        <div class="walk-hint">화면을 끌어 둘러보세요 · 눈높이 1.62 m</div>
+        <div class="walk-hint">화면을 끌어 둘러보세요 · 바닥 스팟을 탭해 이동 · 눈높이 1.62 m</div>
         <div class="pad" id="pad">
           <button class="up" data-dir="f" aria-label="앞으로">▲</button>
           <button class="left" data-dir="l" aria-label="왼쪽">◀</button>
@@ -352,7 +399,11 @@
           <button class="right" data-dir="r" aria-label="오른쪽">▶</button>
           <button class="down" data-dir="b" aria-label="뒤로">▼</button>
         </div>
-        <div class="rooms" id="rooms"></div>
+        <div class="spotbar" id="spotBar" role="tablist" aria-label="관람 스팟">
+          <button class="spot-nav" id="spotPrev" aria-label="이전 스팟">‹</button>
+          <div class="spots" id="spots"></div>
+          <button class="spot-nav" id="spotNext" aria-label="다음 스팟">›</button>
+        </div>
       </div>
     </div>
   </div>
@@ -487,7 +538,7 @@ controls.rotateSpeed = 0.62;
 controls.zoomSpeed = 0.85;
 controls.panSpeed = 0.7;
 controls.minDistance = 2.2;
-controls.maxDistance = 70;
+controls.maxDistance = 120;
 controls.maxPolarAngle = 1.46;
 controls.minPolarAngle = 0.05;
 controls.screenSpacePanning = false;
@@ -2221,11 +2272,34 @@ function deleteSelected() {
 const state = { view: '3d', wallMode: 'full' };
 const walk = { pos: new THREE.Vector3(5.6 + OX, EYE, 7.4 + OZ), yaw: 0, pitch: -0.03, keys: {} };
 let tween = null;
+let walkTween = null;
 
-const VIEW_POS = {
-  '3d': { pos: new THREE.Vector3(9.0, 11.0, 12.6), tgt: new THREE.Vector3(0.1, 0.5, 0.7), polar: 1.46, minD: 2.2 },
-  'top': { pos: new THREE.Vector3(0, 21.5, 0.02), tgt: new THREE.Vector3(0, 0, 0.02), polar: 0.30, minD: 4 }
+/* ---------- 반응형 화각 ----------
+   PerspectiveCamera의 fov는 '세로' 기준이다. 폰 세로 화면(aspect<1)에서는 가로 시야가
+   절반 가까이 줄어 방이 코앞에 확대된 것처럼 보이므로, 세로 화면에서는 사람 눈의
+   수평 시야(hFov 70~75도)를 먼저 정하고 세로 fov를 역산한다. 어안렌즈처럼 보이지 않게 82도 상한. */
+const FOV = {
+  wide: { '3d': 46, top: 46, walk: 64 },        // 가로·PC: 기존의 깔끔한 시야각
+  portraitH: { '3d': 62, top: 58, walk: 74 },   // 세로 화면: 목표 수평 시야(도)
+  maxV: 82
 };
+function vFovFromH(hDeg) {
+  const h = hDeg * D2R;
+  return 2 * Math.atan(Math.tan(h / 2) / Math.max(camera.aspect, 0.3)) / D2R;
+}
+function updateCameraFov(view) {
+  const v = view || state.view;
+  let fov;
+  if (camera.aspect >= 1) {
+    fov = FOV.wide[v] !== undefined ? FOV.wide[v] : FOV.wide['3d'];
+  } else {
+    const target = FOV.portraitH[v] !== undefined ? FOV.portraitH[v] : FOV.portraitH['3d'];
+    fov = clamp(vFovFromH(target), v === 'walk' ? 68 : 54, v === 'walk' ? FOV.maxV : 66);
+  }
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+  return fov;
+}
 
 // 화면 비율에 맞춰 집 전체가 들어오는 거리
 function fovH() {
@@ -2262,19 +2336,20 @@ function overviewPose() {
   const portrait = camera.aspect < 1.15;
   const az = (portrait ? 90 : 38) * D2R;
   const dir = new THREE.Vector3(Math.sin(az), portrait ? 1.18 : 1.02, Math.cos(az)).normalize();
-  const d = fitDistance(dir, tgt, 1.05);
+  // margin>1 이면 화면 가장자리에 여백이 남는다 — 폰에서는 '축소된 모형'처럼 한눈에 들어오게
+  const d = fitDistance(dir, tgt, portrait ? 1.42 : 1.16);
   return { pos: tgt.clone().addScaledVector(dir, d), tgt };
 }
 function topPose() {
   const dir = new THREE.Vector3(0, 1, 0.028).normalize();
   const tgt = new THREE.Vector3(0, 0, 0);
-  const d = fitDistance(dir, tgt, 1.07) * 1.18;
+  const d = fitDistance(dir, tgt, 1.10) * 1.18;
   return { pos: tgt.clone().addScaledVector(dir, d), tgt };
 }
 
 function setView(v) {
   if (state.view === v) {
-    if (v === 'walk') resetWalk();
+    if (v === 'walk') goSpot(spotIdx, false);
     return;
   }
   state.view = v;
@@ -2292,11 +2367,14 @@ function setView(v) {
   if (v === 'walk') {
     controls.enabled = false;
     clearSelection();
-    resetWalk();
-    camera.fov = 62; camera.updateProjectionMatrix();
+    updateCameraFov('walk');
+    spotMarkGroup.visible = true;
+    goSpot(spotIdx, false);   // 현재 스팟(처음엔 현관 입구)에서 사람 눈높이로 시작
   } else {
     controls.enabled = true;
-    camera.fov = 46; camera.updateProjectionMatrix();
+    spotMarkGroup.visible = false;
+    walkTween = null;
+    updateCameraFov(v);
     const cfg = v === 'top' ? Object.assign(topPose(), { polar: 0.06, minD: 4 })
                             : Object.assign(overviewPose(), { polar: 1.46, minD: 2.2 });
     controls.minPolarAngle = v === 'top' ? 0.02 : 0.05;
@@ -2309,40 +2387,120 @@ function setView(v) {
     };
   }
 }
-function resetWalk() {
-  walk.pos.set(5.4 + OX, EYE, 7.3 + OZ);
-  walk.yaw = 0.10; walk.pitch = -0.03;
-  applyWalkCamera();
-}
 function applyWalkCamera() {
   camera.position.copy(walk.pos);
   camera.rotation.order = 'YXZ';
   camera.rotation.set(walk.pitch, walk.yaw, 0);
 }
-function teleport(name) {
-  const spots = {
-    '거실': { x: 5.5, z: 7.6, yaw: 0.05 },
-    '주방': { x: 5.9, z: 3.9, yaw: 0.05 },
-    '안방': { x: 1.9, z: 7.4, yaw: 0.0 },
-    '침실2': { x: 9.1, z: 8.9, yaw: 0.0 },
-    '침실3': { x: 11.9, z: 8.9, yaw: 0.0 },
-    '현관': { x: 10.6, z: 4.3, yaw: -1.35 }
-  };
-  const s = spots[name];
-  if (!s) return;
-  walk.pos.set(s.x + OX, EYE, s.z + OZ);
-  walk.yaw = s.yaw; walk.pitch = -0.02;
-  applyWalkCamera();
-}
-(function buildRoomsNav() {
-  const names = ['거실', '주방', '안방', '침실2', '침실3', '현관'];
-  const holder = $('rooms');
-  for (const n of names) {
-    const b = document.createElement('button');
-    b.textContent = n;
-    b.onclick = () => teleport(n);
-    holder.appendChild(b);
+
+/* ---------- 관람 스팟 ----------
+   실제 집을 걸어 다니며 실제로 서는 자리. 좌표는 도면 기준(m)이고,
+   tx·tz는 그 자리에서 바라보는 지점(시선 방향)이다. */
+const SPOTS = [
+  { id: 'entry',   name: '현관 입구',  note: '중문 너머 복도·거실로 들어서는 첫 시선', x: 9.78, z: 4.05, tx: 8.05, tz: 5.50, pitch: -0.02 },
+  { id: 'hall',    name: '복도',      note: '거실 문과 방 문들이 이어지는 깊이 있는 복도', x: 8.05, z: 5.62, tx: 9.95, tz: 3.55, pitch: -0.02 },
+  { id: 'living',  name: '거실 입구',  note: '거실에서 식탁·사각 LED·팬트리 너머 주방까지', x: 7.50, z: 5.15, tx: 5.55, tz: 1.45, pitch: -0.02 },
+  { id: 'window',  name: '거실 창가',  note: '창가에서 소파·테이블·TV 아트월', x: 6.25, z: 9.15, tx: 6.95, tz: 5.15, pitch: -0.03 },
+  { id: 'sofa',    name: '거실 소파',  note: '소파 쪽에서 TV 아트월과 테이블', x: 5.55, z: 8.55, tx: 7.60, tz: 7.15, pitch: -0.04 },
+  { id: 'kitchen', name: '주방·식탁',  note: '주방에서 식탁 너머 거실 창가까지 길게 트인 시선', x: 6.35, z: 2.30, tx: 5.70, tz: 7.10, pitch: -0.03 },
+  { id: 'master',  name: '안방',      note: '입구 대각선에서 침대·거울 붙박이장·창가', x: 3.35, z: 5.05, tx: 1.15, tz: 7.90, pitch: -0.04 },
+  { id: 'dress',   name: '드레스룸',  note: '안방 안쪽 드레스룸·서랍장', x: 0.62, z: 2.82, tx: 0.95, tz: 0.55, pitch: -0.03 },
+  { id: 'gunwoo',  name: '건우방',    note: '입구에서 올화이트 책상·책장·침대·붙박이장', x: 8.10, z: 6.62, tx: 10.30, tz: 9.15, pitch: -0.04 },
+  { id: 'yuna',    name: '윤아방',    note: '입구에서 노랑 패드 침대·책상·낮은 책장·아치 거울', x: 11.30, z: 6.85, tx: 13.10, tz: 9.15, pitch: -0.04 }
+];
+let spotIdx = 0;
+
+function yawToward(x, z, tx, tz) { return Math.atan2(-(tx - x), -(tz - z)); }
+function goSpot(i, animated) {
+  if (!SPOTS.length) return;
+  spotIdx = ((i % SPOTS.length) + SPOTS.length) % SPOTS.length;
+  const s = SPOTS[spotIdx];
+  const toPos = new THREE.Vector3(s.x + OX, EYE, s.z + OZ);
+  const toYaw = yawToward(s.x, s.z, s.tx, s.tz);
+  const toPitch = s.pitch === undefined ? -0.02 : s.pitch;
+  if (!animated || state.view !== 'walk') {
+    walk.pos.copy(toPos); walk.yaw = toYaw; walk.pitch = toPitch;
+    applyWalkCamera();
+  } else {
+    let dy = toYaw - walk.yaw;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    walkTween = {
+      t: 0, dur: 0.62,
+      fromPos: walk.pos.clone(), toPos,
+      fromYaw: walk.yaw, toYaw: walk.yaw + dy,
+      fromPitch: walk.pitch, toPitch
+    };
   }
+  syncSpotUI();
+}
+
+/* ---------- 바닥 스팟 마커 (1인칭에서만 보임 · 탭하면 그 자리로) ---------- */
+const spotMarkGroup = new THREE.Group();
+spotMarkGroup.visible = false;
+scene.add(spotMarkGroup);
+const spotMarkItems = [];
+(function buildSpotMarks() {
+  const ringGeo = new THREE.RingGeometry(0.25, 0.34, 48);
+  const discGeo = new THREE.CircleGeometry(0.44, 32);
+  for (const s of SPOTS) {
+    const g = new THREE.Group();
+    g.position.set(s.x + OX, 0.012, s.z + OZ);
+    const disc = new THREE.Mesh(discGeo, new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide
+    }));
+    disc.rotation.x = -Math.PI / 2;
+    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.74, depthWrite: false, side: THREE.DoubleSide
+    }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.004;
+    g.add(disc, ring);
+    g.userData.spotId = s.id;
+    spotMarkGroup.add(g);
+    spotMarkItems.push({ id: s.id, group: g, ring, disc });
+  }
+})();
+function paintSpotMarks() {
+  const cur = SPOTS[spotIdx] ? SPOTS[spotIdx].id : null;
+  for (const m of spotMarkItems) {
+    const on = m.id === cur;
+    m.on = on;
+    m.ring.material.color.set(on ? 0xbf6239 : 0xffffff);
+    m.ring.material.opacity = on ? 0.95 : 0.72;
+    m.disc.material.color.set(on ? 0xbf6239 : 0xffffff);
+    m.disc.material.opacity = on ? 0.24 : 0.15;
+  }
+}
+function syncSpotUI() {
+  const holder = $('spots');
+  paintSpotMarks();
+  if (!holder) return;
+  holder.querySelectorAll('.spot').forEach((b, i) => {
+    const on = i === spotIdx;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on && holder.scrollTo) {
+      const hr = holder.getBoundingClientRect(), br = b.getBoundingClientRect();
+      holder.scrollTo({ left: holder.scrollLeft + (br.left - hr.left) - (hr.width - br.width) / 2, behavior: 'smooth' });
+    }
+  });
+}
+(function buildSpotBar() {
+  const holder = $('spots');
+  if (!holder) return;
+  SPOTS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'spot';
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.title = s.note || s.name;
+    b.innerHTML = '<i>' + String(i + 1).padStart(2, '0') + '</i>' + s.name;
+    b.onclick = () => goSpot(i);
+    holder.appendChild(b);
+  });
+  if ($('spotPrev')) $('spotPrev').onclick = () => goSpot(spotIdx - 1);
+  if ($('spotNext')) $('spotNext').onclick = () => goSpot(spotIdx + 1);
 })();
 
 /* =========================================================
@@ -2371,6 +2529,7 @@ canvas.addEventListener('pointerdown', (e) => {
   setRay(e);
   if (state.view === 'walk') {
     look.dragging = true; look.lx = e.clientX; look.ly = e.clientY;
+    look.sx = e.clientX; look.sy = e.clientY; look.moved = false;
     canvas.setPointerCapture(e.pointerId);
     return;
   }
@@ -2396,6 +2555,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (state.view === 'walk') {
     if (!look.dragging) return;
     const dx = e.clientX - look.lx, dy = e.clientY - look.ly;
+    if (Math.abs(e.clientX - look.sx) + Math.abs(e.clientY - look.sy) > 7) look.moved = true;
     look.lx = e.clientX; look.ly = e.clientY;
     walk.yaw -= dx * 0.0032;
     walk.pitch = clamp(walk.pitch - dy * 0.0032, -1.15, 1.05);
@@ -2419,7 +2579,23 @@ canvas.addEventListener('pointermove', (e) => {
 });
 
 function endPointer(e) {
-  if (state.view === 'walk') { look.dragging = false; return; }
+  if (state.view === 'walk') {
+    look.dragging = false;
+    // 끌지 않고 톡 치면: 바닥의 다른 스팟 마커로 이동
+    if (e && !look.moved) {
+      setRay(e);
+      const hits = ray.intersectObjects(spotMarkGroup.children, true);
+      if (hits.length) {
+        let o = hits[0].object;
+        while (o && !o.userData.spotId) o = o.parent;
+        if (o) {
+          const i = SPOTS.findIndex(s => s.id === o.userData.spotId);
+          if (i >= 0 && i !== spotIdx) goSpot(i);
+        }
+      }
+    }
+    return;
+  }
   if (drag) { drag = null; controls.enabled = true; save(); }
   if (emptyDown && e) {
     const moved = Math.abs(e.clientX - emptyDown.x) + Math.abs(e.clientY - emptyDown.y);
@@ -2610,12 +2786,23 @@ $('stage').addEventListener('pointerdown', () => $('hint').classList.add('gone')
 /* =========================================================
    13. 리사이즈 · 렌더 루프
    ========================================================= */
+let lastPortrait = null;
 function resize() {
   const wrap = $('stageWrap');
   const w = wrap.clientWidth, h = wrap.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / Math.max(1, h);
+  updateCameraFov();
   camera.updateProjectionMatrix();
+  const portraitNow = camera.aspect < 1.15;
+  // 폰을 돌려 화면 비율이 바뀌면, 집 전체가 다시 한 번에 들어오는 시점으로 재조정
+  if (lastPortrait !== null && portraitNow !== lastPortrait && state.view !== 'walk') {
+    const cfg = state.view === 'top' ? topPose() : overviewPose();
+    camera.position.copy(cfg.pos);
+    controls.target.copy(cfg.tgt);
+    controls.update();
+  }
+  lastPortrait = portraitNow;
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 240));
@@ -2635,10 +2822,28 @@ function animate() {
     controls.target.lerpVectors(tween.fromTgt, tween.toTgt, e);
     controls.update();
     if (k >= 1) tween = null;
+  } else if (state.view === 'walk' && walkTween) {
+    walkTween.t += dt;
+    const k = Math.min(1, walkTween.t / walkTween.dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    walk.pos.lerpVectors(walkTween.fromPos, walkTween.toPos, e);
+    walk.yaw = walkTween.fromYaw + (walkTween.toYaw - walkTween.fromYaw) * e;
+    walk.pitch = walkTween.fromPitch + (walkTween.toPitch - walkTween.fromPitch) * e;
+    applyWalkCamera();
+    if (k >= 1) walkTween = null;
   } else if (state.view === 'walk') {
     updateWalk(dt);
   } else {
     controls.update();
+  }
+
+  // 현재 스팟 마커만 은은하게 숨쉬기
+  if (spotMarkGroup.visible) {
+    const tsec = performance.now() * 0.001;
+    for (const m of spotMarkItems) {
+      if (!m.on) { m.group.scale.setScalar(1); continue; }
+      m.group.scale.setScalar(1 + 0.06 * Math.sin(tsec * 2.2));
+    }
   }
 
   // 카메라 쪽 외벽은 자동으로 숨겨 실내가 보이게
@@ -2690,10 +2895,11 @@ async function boot() {
     it.id = it.id || nextId++;
     addItemToScene(it);
   }
-  window.__mp = { scene, renderer, sun, camera, controls, items, state, walk, applyWalkCamera, teleport, overviewPose, fitDistance };
+  window.__mp = { scene, renderer, sun, camera, controls, items, state, walk, applyWalkCamera, goSpot, SPOTS, overviewPose, fitDistance, updateCameraFov, spotMarkGroup };
   updateStats();
   resize();
-  // 화면 비율에 맞춘 전체 3D 뷰로 천천히 들어오기
+  // 화면 비율에 맞춘 전체 3D 뷰로 천천히 들어오기 (줌아웃 여유도 넉넉히)
+  controls.maxDistance = 120;
   const pose = overviewPose();
   camera.position.copy(pose.pos).multiplyScalar(1.35).setY(pose.pos.y * 1.5);
   controls.target.copy(pose.tgt);
