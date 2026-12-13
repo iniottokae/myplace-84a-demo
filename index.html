@@ -815,7 +815,7 @@ const MAT = {
   chrome:    new THREE.MeshStandardMaterial({ color: 0xdadcdd, roughness: 0.16, metalness: 1.0, envMapIntensity: 1.4 }),
   steel:     new THREE.MeshStandardMaterial({ color: 0xb2b6b8, roughness: 0.32, metalness: 0.92, envMapIntensity: 1.1 }),
   brass:     new THREE.MeshStandardMaterial({ color: 0xbd9257, roughness: 0.34, metalness: 1.0, envMapIntensity: 1.2 }),
-  mirror:    new THREE.MeshPhysicalMaterial({ color: 0xd9e3e8, roughness: 0.06, metalness: 0.72, envMapIntensity: 1.4, clearcoat: 0.6, clearcoatRoughness: 0.05 }),
+  mirror:    new THREE.MeshPhysicalMaterial({ color: 0xe2ebef, roughness: 0.05, metalness: 0.55, envMapIntensity: 1.9, clearcoat: 0.6, clearcoatRoughness: 0.05, emissive: 0x8fa1a9, emissiveIntensity: 0.16 }),
   screen:    new THREE.MeshStandardMaterial({ color: 0x090b0e, roughness: 0.09, metalness: 0.55, emissive: 0x0a1118, emissiveIntensity: 0.8, envMapIntensity: 1.2 }),
   black:     new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.55 }),
   blackMetal:new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: 0.38, metalness: 0.7, envMapIntensity: 0.8 }),
@@ -846,7 +846,7 @@ Object.values(MAT).forEach(m => {
   if (!m || !('envMapIntensity' in m)) return;
   m.envMapIntensity = (m.metalness || 0) > 0.5 ? 1.15 : 0.10;
 });
-MAT.mirror.envMapIntensity = 1.4;
+MAT.mirror.envMapIntensity = 1.9;
 MAT.glass.envMapIntensity = 1.3;
 MAT.screen.envMapIntensity = 1.0;
 
