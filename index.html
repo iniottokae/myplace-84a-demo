@@ -453,7 +453,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.06;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -478,7 +478,7 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xffffff, 0xc4b6a4, 0.72);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xcfc6b8, 0.95);
 scene.add(hemi);
 
 const sun = new THREE.DirectionalLight(0xfff0d8, 3.35);
@@ -499,7 +499,13 @@ const fill = new THREE.DirectionalLight(0xdfe9ff, 0.55);
 fill.position.set(-11, 7, -9);
 scene.add(fill);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.16));
+// 천장 반사를 흉내내는 위에서 아래로의 부드러운 빛 (그림자 없음)
+const bounce = new THREE.DirectionalLight(0xfff6ea, 0.42);
+bounce.position.set(1.5, 9, 2.0);
+bounce.target.position.set(0, 0, 0);
+scene.add(bounce, bounce.target);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.24));
 
 // 따뜻한 실내등 (그림자 없이 분위기만)
 [[3.2, 2.28, 1.4, 0xffd9b0, 0.8], [3.0, 2.28, 5.6, 0xffe2c4, 0.7], [-3.4, 2.28, 4.6, 0xffdcb8, 0.6],
