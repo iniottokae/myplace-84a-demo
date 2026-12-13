@@ -2337,7 +2337,7 @@ function overviewPose() {
   const az = (portrait ? 90 : 38) * D2R;
   const dir = new THREE.Vector3(Math.sin(az), portrait ? 1.18 : 1.02, Math.cos(az)).normalize();
   // margin>1 이면 화면 가장자리에 여백이 남는다 — 폰에서는 '축소된 모형'처럼 한눈에 들어오게
-  const d = fitDistance(dir, tgt, portrait ? 1.42 : 1.16);
+  const d = fitDistance(dir, tgt, portrait ? 1.22 : 1.16);
   return { pos: tgt.clone().addScaledVector(dir, d), tgt };
 }
 function topPose() {
@@ -2366,6 +2366,7 @@ function setView(v) {
 
   if (v === 'walk') {
     controls.enabled = false;
+    tween = null;            // 남아 있는 시점 이동 트윈이 사람 눈높이 카메라를 덮어쓰지 않도록
     clearSelection();
     updateCameraFov('walk');
     spotMarkGroup.visible = true;
@@ -2836,6 +2837,9 @@ function animate() {
   } else {
     controls.update();
   }
+
+  // 1인칭에서는 카메라가 항상 사람 눈높이(walk.pos)에 있도록 매 프레임 고정
+  if (state.view === 'walk' && !walkTween) applyWalkCamera();
 
   // 현재 스팟 마커만 은은하게 숨쉬기
   if (spotMarkGroup.visible) {
