@@ -499,7 +499,7 @@ const hemi = new THREE.HemisphereLight(0xf6f6f4, 0xc8c4bc, 0.68);
 scene.add(hemi);
 
 const sun = new THREE.DirectionalLight(0xfff6ec, 2.05);
-sun.position.set(4.5, 8.5, 16.0);
+sun.position.set(5.5, 13.5, 14.0);
 sun.target.position.set(0, 0, -1.5);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -508,7 +508,7 @@ sun.shadow.camera.top = 10;   sun.shadow.camera.bottom = -10;
 sun.shadow.camera.near = 2;   sun.shadow.camera.far = 46;
 sun.shadow.bias = -0.00035;
 sun.shadow.normalBias = 0.022;
-sun.shadow.radius = 1.9;
+sun.shadow.radius = 2.8;
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
 
@@ -565,10 +565,10 @@ function canvasTexture(w, h, draw) {
 
 // 1) 강마루 — 라이트 애쉬 / 그레이지. 채도 낮은 밝은 회갈색 원목 결 (사진 2378·2385)
 const floorTex = canvasTexture(1024, 1024, (ctx, W, H) => {
-  ctx.fillStyle = '#b8b2a7'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#ada69a'; ctx.fillRect(0, 0, W, H);
   const rows = 9, rh = H / rows;
   for (let r = 0; r < rows; r++) {
-    ctx.fillStyle = `hsl(${33 + rnd() * 8}, ${6 + rnd() * 4}%, ${66 + rnd() * 5}%)`;
+    ctx.fillStyle = `hsl(${33 + rnd() * 8}, ${7 + rnd() * 4}%, ${59 + rnd() * 6}%)`;
     ctx.fillRect(0, r * rh, W, rh - 1.2);
     // 잔결 — 회색빛 실선
     for (let g = 0; g < 26; g++) {
@@ -734,8 +734,8 @@ const quiltYellowTex = quiltTex('#eee3ae', 'rgba(206,190,132,0.30)');
 const floralTex = canvasTexture(512, 512, (ctx, W, H) => {
   ctx.fillStyle = '#f8f3e7'; ctx.fillRect(0, 0, W, H);
   const petal = ['#c4553f', '#d17860', '#b8474f', '#d99a5a', '#c96a76'];
-  for (let i = 0; i < 90; i++) {
-    const x = rnd() * W, y = rnd() * H, s = 5 + rnd() * 8;
+  for (let i = 0; i < 135; i++) {
+    const x = rnd() * W, y = rnd() * H, s = 6 + rnd() * 8.5;
     ctx.strokeStyle = 'rgba(110,128,86,0.5)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(x, y + s * 1.8); ctx.quadraticCurveTo(x + 4, y + s, x, y); ctx.stroke();
     ctx.fillStyle = 'rgba(120,140,94,0.55)';
@@ -807,7 +807,7 @@ const MAT = {
   wallTrim:  new THREE.MeshStandardMaterial({ color: 0xd2cec6, roughness: 0.82 }),
   slab:      new THREE.MeshStandardMaterial({ color: 0xd7d3cc, roughness: 0.9 }),
   ceiling:   new THREE.MeshStandardMaterial({ color: 0xf6f4f0, roughness: 0.97 }),
-  floorWood: new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.52, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.55, envMapIntensity: 0.22 }),
+  floorWood: new THREE.MeshPhysicalMaterial({ map: floorTex, bumpMap: floorTex, bumpScale: 0.008, roughness: 0.55, metalness: 0.0, clearcoat: 0.10, clearcoatRoughness: 0.55, envMapIntensity: 0.20 }),
   floorTile: new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.26, metalness: 0.02, envMapIntensity: 0.55 }),
   artWall:   new THREE.MeshPhysicalMaterial({ map: artTex, roughness: 0.26, metalness: 0.03, clearcoat: 0.35, clearcoatRoughness: 0.22, envMapIntensity: 0.85 }),
   glass:     new THREE.MeshPhysicalMaterial({ color: 0xdfe9ee, transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.0, envMapIntensity: 1.5, side: THREE.DoubleSide, depthWrite: false }),
@@ -1060,22 +1060,22 @@ const DEFAULT_ITEMS = [
   { id: 8,  kind: 'washer',   name: '세탁·건조기',             w: 700,  d: 800,  h: 1900, x: 1950, y: 250,  rot: 0 },
   // 안방 · 드레스룸 (사진 2380·2381·2384·2387)
   { id: 9,  kind: 'bed',      name: '클래식 월넛 킹 침대',      w: 1800, d: 2150, h: 1150, x: 180,  y: 5450, rot: 90, style: 'classic' },
-  { id: 10, kind: 'drawer',   name: '클래식 월넛 협탁',         w: 500,  d: 420,  h: 620,  x: 120,  y: 4980, rot: 0 },
+  { id: 10, kind: 'drawer',   name: '클래식 월넛 협탁',         w: 500,  d: 420,  h: 620,  x: 130,  y: 4760, rot: 90 },
   { id: 11, kind: 'drawer',   name: '월넛 5단 서랍장',          w: 950,  d: 500,  h: 1200, x: 3050, y: 6200, rot: 270 },
-  { id: 12, kind: 'wardrobe', name: '안방 화이트 붙박이장',     w: 2800, d: 620,  h: 2250, x: 350,  y: 7550, rot: 0, panels: 6, mirrorIdx: 3 },
+  { id: 12, kind: 'wardrobe', name: '안방 화이트 붙박이장',     w: 2800, d: 620,  h: 2250, x: 350,  y: 7550, rot: 180, panels: 6, mirrorIdx: 3 },
   { id: 13, kind: 'drawer',   name: '드레스룸 월넛 서랍장',     w: 1200, d: 500,  h: 850,  x: 1150, y: 700,  rot: 270 },
   // 복도 (사진 2371)
   { id: 14, kind: 'console',  name: '엔틱 콘솔',               w: 1000, d: 380,  h: 780,  x: 7900, y: 3400, rot: 0 },
   // 건우방 (사진 2367·2368·2369·2370)
   { id: 15, kind: 'bed',      name: '화이트 싱글 침대 (민트체크)', w: 1100, d: 2000, h: 950, x: 9300, y: 7600, rot: 0, pattern: 'checkMint' },
   { id: 16, kind: 'study',    name: '올화이트 책상+책장 세트',   w: 2600, d: 450,  h: 2150, x: 7900, y: 6000, rot: 0 },
-  { id: 17, kind: 'wardrobe', name: '건우방 화이트 붙박이장',   w: 1600, d: 600,  h: 2250, x: 7850, y: 7300, rot: 270, panels: 4 },
+  { id: 17, kind: 'wardrobe', name: '건우방 화이트 붙박이장',   w: 1600, d: 600,  h: 2250, x: 7850, y: 7300, rot: 90, panels: 4 },
   { id: 18, kind: 'guitar',   name: '통기타',                  w: 420,  d: 220,  h: 1050, x: 8000, y: 9100, rot: 0 },
   // 윤아방 (사진 2372·2373)
   { id: 19, kind: 'bed',      name: '화이트 싱글 침대 (연노랑)',  w: 1100, d: 2000, h: 950, x: 12250, y: 7600, rot: 0, pattern: 'checkYellow' },
   { id: 20, kind: 'desk',     name: '화이트 책상',              w: 1300, d: 600,  h: 740,  x: 10850, y: 6050, rot: 0 },
-  { id: 21, kind: 'bookshelf',name: '화이트 낮은 책장',         w: 1500, d: 350,  h: 1000, x: 10600, y: 6900, rot: 270 },
-  { id: 22, kind: 'mirror',   name: '아치형 전신거울',          w: 620,  d: 140,  h: 1750, x: 10600, y: 9050, rot: 270 }
+  { id: 21, kind: 'bookshelf',name: '화이트 낮은 책장',         w: 1500, d: 350,  h: 1000, x: 10600, y: 6900, rot: 90 },
+  { id: 22, kind: 'mirror',   name: '아치형 전신거울',          w: 620,  d: 140,  h: 1750, x: 10600, y: 9050, rot: 90 }
 ];
 
 /* =========================================================
@@ -1274,8 +1274,8 @@ const BUILD = {
       diningChair(g, x, -D / 2 - 0.28, 0);
     }
     // 소품
-    cyl(g, 0.07, 0.055, 0.20, colorMat('#e2ddd2', { roughness: 0.5 }), 0.05, H + 0.10, 0.02, 16);
-    const fl = sphere(g, 0.13, MAT.leaf, 0.05, H + 0.26, 0.02); fl.scale.set(1, 0.85, 1);
+    cyl(g, 0.052, 0.042, 0.16, colorMat('#e2ddd2', { roughness: 0.5 }), 0.12, H + 0.08, 0.02, 16);
+    const fl = sphere(g, 0.085, MAT.leaf, 0.12, H + 0.20, 0.02); fl.scale.set(1, 0.85, 1);
     box(g, 0.30, 0.012, 0.22, colorMat('#2f3438', { roughness: 0.4 }), -W * 0.30, H + 0.008, D * 0.05, { r: 0.004 });
   },
 
@@ -1846,10 +1846,10 @@ function addFixedProps() {
     });
     const face = new THREE.Mesh(new THREE.CircleGeometry(0.17, 30), new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.5 }));
     face.rotation.y = -Math.PI / 2;
-    face.position.set(7.72 + OX, 1.76, 8.74 + OZ);
+    face.position.set(7.72 + OX, 1.76, 8.99 + OZ);
     world.add(face);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.014, 8, 30), MAT.blackMetal);
-    rim.rotation.y = Math.PI / 2; rim.position.set(7.715 + OX, 1.76, 8.74 + OZ);
+    rim.rotation.y = Math.PI / 2; rim.position.set(7.715 + OX, 1.76, 8.99 + OZ);
     world.add(rim);
   })();
 
