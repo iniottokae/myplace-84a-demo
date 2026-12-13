@@ -470,7 +470,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.94;
+renderer.toneMappingExposure = 0.86;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -495,10 +495,10 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xf8f8f6, 0xcfcbc4, 0.92);
+const hemi = new THREE.HemisphereLight(0xf6f6f4, 0xc8c4bc, 0.68);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xfff6ec, 2.55);
+const sun = new THREE.DirectionalLight(0xfff6ec, 2.05);
 sun.position.set(4.5, 8.5, 16.0);
 sun.target.position.set(0, 0, -1.5);
 sun.castShadow = true;
@@ -512,17 +512,17 @@ sun.shadow.radius = 1.9;
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
 
-const fill = new THREE.DirectionalLight(0xe8eefb, 0.42);
+const fill = new THREE.DirectionalLight(0xe8eefb, 0.30);
 fill.position.set(-11, 7, -9);
 scene.add(fill);
 
 // 천장 반사를 흉내내는 위에서 아래로의 부드러운 빛 (그림자 없음)
-const bounce = new THREE.DirectionalLight(0xfdf8f0, 0.36);
+const bounce = new THREE.DirectionalLight(0xfdf8f0, 0.26);
 bounce.position.set(1.5, 9, 2.0);
 bounce.target.position.set(0, 0, 0);
 scene.add(bounce, bounce.target);
 
-scene.add(new THREE.AmbientLight(0xf7f6f3, 0.24));
+scene.add(new THREE.AmbientLight(0xf7f6f3, 0.17));
 
 // 중성 실내등 (4000K 느낌, 그림자 없이 분위기만)
 [[3.2, 2.28, 1.4, 0xfff6ea, 0.75], [3.0, 2.28, 5.6, 0xfff8f0, 0.7], [-3.4, 2.28, 4.6, 0xfff6ec, 0.6],
@@ -565,10 +565,10 @@ function canvasTexture(w, h, draw) {
 
 // 1) 강마루 — 라이트 애쉬 / 그레이지. 채도 낮은 밝은 회갈색 원목 결 (사진 2378·2385)
 const floorTex = canvasTexture(1024, 1024, (ctx, W, H) => {
-  ctx.fillStyle = '#c3bdb2'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#b8b2a7'; ctx.fillRect(0, 0, W, H);
   const rows = 9, rh = H / rows;
   for (let r = 0; r < rows; r++) {
-    ctx.fillStyle = `hsl(${33 + rnd() * 8}, ${6 + rnd() * 4}%, ${71 + rnd() * 6}%)`;
+    ctx.fillStyle = `hsl(${33 + rnd() * 8}, ${6 + rnd() * 4}%, ${66 + rnd() * 5}%)`;
     ctx.fillRect(0, r * rh, W, rh - 1.2);
     // 잔결 — 회색빛 실선
     for (let g = 0; g < 26; g++) {
@@ -802,12 +802,12 @@ const blobTex = canvasTexture(128, 128, (ctx, W, H) => {
 });
 
 const MAT = {
-  wall:      new THREE.MeshStandardMaterial({ color: 0xdedbd5, roughness: 0.96 }),
+  wall:      new THREE.MeshStandardMaterial({ color: 0xd8d5cf, roughness: 0.96 }),
   wallKids:  new THREE.MeshStandardMaterial({ color: 0xd6d3ce, roughness: 0.96 }),
   wallTrim:  new THREE.MeshStandardMaterial({ color: 0xd2cec6, roughness: 0.82 }),
   slab:      new THREE.MeshStandardMaterial({ color: 0xd7d3cc, roughness: 0.9 }),
   ceiling:   new THREE.MeshStandardMaterial({ color: 0xf6f4f0, roughness: 0.97 }),
-  floorWood: new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.48, metalness: 0.0, clearcoat: 0.22, clearcoatRoughness: 0.5, envMapIntensity: 0.30 }),
+  floorWood: new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.52, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.55, envMapIntensity: 0.22 }),
   floorTile: new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.26, metalness: 0.02, envMapIntensity: 0.55 }),
   artWall:   new THREE.MeshPhysicalMaterial({ map: artTex, roughness: 0.26, metalness: 0.03, clearcoat: 0.35, clearcoatRoughness: 0.22, envMapIntensity: 0.85 }),
   glass:     new THREE.MeshPhysicalMaterial({ color: 0xdfe9ee, transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.0, envMapIntensity: 1.5, side: THREE.DoubleSide, depthWrite: false }),
