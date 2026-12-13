@@ -73,6 +73,11 @@
   .stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
     background:radial-gradient(120% 100% at 50% 8%, #fdfbf7 0%, #f1ece3 46%, #ddd5c9 100%);}
   #stage{display:block;width:100%;height:100%;touch-action:none;outline:none;}
+  .stage::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(115% 88% at 50% 46%, rgba(255,255,255,0) 52%, rgba(96,80,60,.16) 100%);
+    mix-blend-mode:multiply;
+  }
 
   /* ---------- hud ---------- */
   .hud{position:absolute;inset:0;pointer-events:none;z-index:20;}
@@ -435,7 +440,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.95;
+renderer.toneMappingExposure = 0.90;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -460,10 +465,10 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xffffff, 0xb9a992, 0.55);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xb9a992, 0.45);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xffedd0, 3.40);
+const sun = new THREE.DirectionalLight(0xffedd0, 3.60);
 sun.position.set(4.5, 8.5, 16.0);
 sun.target.position.set(0, 0, -1.5);
 sun.castShadow = true;
@@ -484,8 +489,8 @@ scene.add(fill);
 scene.add(new THREE.AmbientLight(0xffffff, 0.05));
 
 // 따뜻한 실내등 (그림자 없이 분위기만)
-[[3.2, 2.28, 1.4, 0xffd9b0, 9], [3.0, 2.28, 5.6, 0xffe2c4, 8], [-3.4, 2.28, 4.6, 0xffdcb8, 7],
- [-2.6, 2.28, -2.0, 0xffd6ab, 6], [4.6, 2.28, -2.6, 0xffd8b0, 6], [3.6, 2.28, -0.4, 0xffd8b0, 5]
+[[3.2, 2.28, 1.4, 0xffd9b0, 0.8], [3.0, 2.28, 5.6, 0xffe2c4, 0.7], [-3.4, 2.28, 4.6, 0xffdcb8, 0.6],
+ [-2.6, 2.28, -2.0, 0xffd6ab, 0.6], [4.6, 2.28, -2.6, 0xffd8b0, 0.5], [3.6, 2.28, -0.4, 0xffd8b0, 0.5]
 ].forEach(([x, y, z, c, i]) => {
   const p = new THREE.PointLight(c, i, 9, 2);
   p.position.set(x, y, z);
