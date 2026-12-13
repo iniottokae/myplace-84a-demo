@@ -1911,7 +1911,7 @@ function addFixedProps() {
     const white = colorMat('#f8f7f4', { roughness: 0.36 });
     const dark = colorMat('#2b2c2e', { roughness: 0.5 });
     const oak = colorMat('#cfc4b1', { roughness: 0.42 });
-    const x0 = 6.66, x1 = 7.26, z0 = 0.24, z1 = 3.22, h = 2.22;
+    const x0 = 6.66, x1 = 7.26, z0 = 0.24, z1 = 3.22, h = 2.32;
     box(g, x1 - x0, h, z1 - z0, white, (x0 + x1) / 2 + OX, h / 2, (z0 + z1) / 2 + OZ, { r: 0.006 });
     // 검정 홈(틈새)
     box(g, 0.014, h - 0.04, z1 - z0, dark, x0 - 0.004 + OX, h / 2, (z0 + z1) / 2 + OZ, { r: 0.001, cast: false });
@@ -1923,7 +1923,7 @@ function addFixedProps() {
       }
     }
     // 상단 오크 마감
-    box(g, x1 - x0 + 0.03, 0.05, z1 - z0 + 0.03, oak, (x0 + x1) / 2 + OX, h + 0.025, (z0 + z1) / 2 + OZ, { r: 0.005 });
+    box(g, x1 - x0 + 0.02, 0.024, z1 - z0 + 0.02, oak, (x0 + x1) / 2 + OX, h - 0.012, (z0 + z1) / 2 + OZ, { r: 0.004 });
     world.add(g);
   })();
 
