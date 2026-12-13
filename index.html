@@ -470,7 +470,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 0.94;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -495,10 +495,10 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xfbfbfa, 0xd6d2ca, 1.06);
+const hemi = new THREE.HemisphereLight(0xf8f8f6, 0xcfcbc4, 0.92);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xfff6ec, 3.05);
+const sun = new THREE.DirectionalLight(0xfff6ec, 2.55);
 sun.position.set(4.5, 8.5, 16.0);
 sun.target.position.set(0, 0, -1.5);
 sun.castShadow = true;
@@ -512,17 +512,17 @@ sun.shadow.radius = 1.9;
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
 
-const fill = new THREE.DirectionalLight(0xe8eefb, 0.50);
+const fill = new THREE.DirectionalLight(0xe8eefb, 0.42);
 fill.position.set(-11, 7, -9);
 scene.add(fill);
 
 // 천장 반사를 흉내내는 위에서 아래로의 부드러운 빛 (그림자 없음)
-const bounce = new THREE.DirectionalLight(0xfdf8f0, 0.44);
+const bounce = new THREE.DirectionalLight(0xfdf8f0, 0.36);
 bounce.position.set(1.5, 9, 2.0);
 bounce.target.position.set(0, 0, 0);
 scene.add(bounce, bounce.target);
 
-scene.add(new THREE.AmbientLight(0xf9f8f5, 0.32));
+scene.add(new THREE.AmbientLight(0xf7f6f3, 0.24));
 
 // 중성 실내등 (4000K 느낌, 그림자 없이 분위기만)
 [[3.2, 2.28, 1.4, 0xfff6ea, 0.75], [3.0, 2.28, 5.6, 0xfff8f0, 0.7], [-3.4, 2.28, 4.6, 0xfff6ec, 0.6],
@@ -565,10 +565,10 @@ function canvasTexture(w, h, draw) {
 
 // 1) 강마루 — 라이트 애쉬 / 그레이지. 채도 낮은 밝은 회갈색 원목 결 (사진 2378·2385)
 const floorTex = canvasTexture(1024, 1024, (ctx, W, H) => {
-  ctx.fillStyle = '#d3cdc4'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#c3bdb2'; ctx.fillRect(0, 0, W, H);
   const rows = 9, rh = H / rows;
   for (let r = 0; r < rows; r++) {
-    ctx.fillStyle = `hsl(${34 + rnd() * 7}, ${5 + rnd() * 4}%, ${79 + rnd() * 5}%)`;
+    ctx.fillStyle = `hsl(${33 + rnd() * 8}, ${6 + rnd() * 4}%, ${71 + rnd() * 6}%)`;
     ctx.fillRect(0, r * rh, W, rh - 1.2);
     // 잔결 — 회색빛 실선
     for (let g = 0; g < 26; g++) {
@@ -593,7 +593,7 @@ const floorTex = canvasTexture(1024, 1024, (ctx, W, H) => {
       const x = (off + k * (W / 2) + 110) % W;
       ctx.beginPath(); ctx.moveTo(x, r * rh); ctx.lineTo(x, r * rh + rh); ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(122,114,103,0.22)';
+    ctx.fillStyle = 'rgba(112,104,93,0.34)';
     ctx.fillRect(0, r * rh + rh - 1.2, W, 1.2);
   }
   const gr = ctx.createLinearGradient(0, 0, W, H);
@@ -802,9 +802,9 @@ const blobTex = canvasTexture(128, 128, (ctx, W, H) => {
 });
 
 const MAT = {
-  wall:      new THREE.MeshStandardMaterial({ color: 0xe7e4de, roughness: 0.96 }),
-  wallKids:  new THREE.MeshStandardMaterial({ color: 0xdedbd6, roughness: 0.96 }),
-  wallTrim:  new THREE.MeshStandardMaterial({ color: 0xdedad2, roughness: 0.82 }),
+  wall:      new THREE.MeshStandardMaterial({ color: 0xdedbd5, roughness: 0.96 }),
+  wallKids:  new THREE.MeshStandardMaterial({ color: 0xd6d3ce, roughness: 0.96 }),
+  wallTrim:  new THREE.MeshStandardMaterial({ color: 0xd2cec6, roughness: 0.82 }),
   slab:      new THREE.MeshStandardMaterial({ color: 0xd7d3cc, roughness: 0.9 }),
   ceiling:   new THREE.MeshStandardMaterial({ color: 0xf6f4f0, roughness: 0.97 }),
   floorWood: new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.48, metalness: 0.0, clearcoat: 0.22, clearcoatRoughness: 0.5, envMapIntensity: 0.30 }),
@@ -825,13 +825,13 @@ const MAT = {
   carcass:   new THREE.MeshStandardMaterial({ color: 0xd2cfc7, roughness: 0.62 }),
   counter:   new THREE.MeshPhysicalMaterial({ map: marbleTex, roughness: 0.22, metalness: 0.03, envMapIntensity: 0.9, clearcoat: 0.55, clearcoatRoughness: 0.16 }),
   stone:     new THREE.MeshPhysicalMaterial({ map: marbleTex, color: 0xf2f1ee, roughness: 0.28, metalness: 0.04, envMapIntensity: 0.7, clearcoat: 0.4, clearcoatRoughness: 0.22 }),
-  ceramic:   new THREE.MeshPhysicalMaterial({ color: 0xefeee9, roughness: 0.17, metalness: 0.0, clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.8 }),
+  ceramic:   new THREE.MeshPhysicalMaterial({ color: 0xe8e6e0, roughness: 0.17, metalness: 0.0, clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.8 }),
   walnut:    new THREE.MeshStandardMaterial({ map: walnutTex, color: 0xffffff, roughness: 0.46, envMapIntensity: 0.45 }),
   walnutDark:new THREE.MeshStandardMaterial({ map: walnutTex, color: 0xd8c3ae, roughness: 0.44, envMapIntensity: 0.45 }),
   fabricGrey:new THREE.MeshStandardMaterial({ color: 0xbdb8ae, roughness: 0.98 }),
   darkWood:  new THREE.MeshStandardMaterial({ color: 0x5c3d26, roughness: 0.46, envMapIntensity: 0.6 }),
-  oak:       new THREE.MeshStandardMaterial({ color: 0xd3cabb, roughness: 0.50, envMapIntensity: 0.35 }),
-  cream:     new THREE.MeshStandardMaterial({ color: 0xded8cd, roughness: 0.42, envMapIntensity: 0.4 }),
+  oak:       new THREE.MeshStandardMaterial({ color: 0xccc2b1, roughness: 0.50, envMapIntensity: 0.35 }),
+  cream:     new THREE.MeshStandardMaterial({ color: 0xd7d0c3, roughness: 0.42, envMapIntensity: 0.4 }),
   charcoal:  new THREE.MeshStandardMaterial({ color: 0x32353a, roughness: 0.55, metalness: 0.02, envMapIntensity: 0.25 }),
   book1:     new THREE.MeshStandardMaterial({ color: 0x9c6a4e, roughness: 0.85 }),
   book2:     new THREE.MeshStandardMaterial({ color: 0x6f7f79, roughness: 0.85 }),
@@ -890,8 +890,8 @@ function leatherMat(hex) {
   const key = hex || '#647a8d';
   if (_leatherCache.has(key)) return _leatherCache.get(key);
   const m = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(key), roughness: 0.56, metalness: 0.02,
-    bumpMap: leatherBump, bumpScale: 0.0035, envMapIntensity: 0.38
+    color: new THREE.Color(key), roughness: 0.50, metalness: 0.02,
+    bumpMap: leatherBump, bumpScale: 0.0035, envMapIntensity: 0.30
   });
   _leatherCache.set(key, m);
   return m;
@@ -1024,7 +1024,7 @@ const DOORS = [
 ];
 
 const CATALOG = [
-  { kind: 'couch',    icon: '🛋️', name: '가죽 L자 소파',    w: 3150, d: 1550, h: 820,  col: '#647a8d' },
+  { kind: 'couch',    icon: '🛋️', name: '가죽 L자 소파',    w: 3150, d: 1550, h: 820,  col: '#5a7186' },
   { kind: 'table',    icon: '🪵', name: '애쉬 거실 테이블',  w: 1600, d: 800,  h: 420 },
   { kind: 'tv',       icon: '📺', name: '크림 TV 거실장',    w: 2400, d: 450,  h: 520 },
   { kind: 'purifier', icon: '🌀', name: '공기청정기',       w: 380,  d: 380,  h: 1050 },
@@ -1049,7 +1049,7 @@ const CATALOG = [
 /* 실제 집 사진 24장 기준 배치 — 거실 · 주방/식당 · 안방 · 건우방 · 윤아방 */
 const DEFAULT_ITEMS = [
   // 거실 (사진 2377·2378)
-  { id: 1,  kind: 'couch',    name: '그레이블루 가죽 L자 카우치', w: 3150, d: 1550, h: 820,  x: 3700, y: 6000, rot: 90,  col: '#647a8d' },
+  { id: 1,  kind: 'couch',    name: '그레이블루 가죽 L자 카우치', w: 3150, d: 1550, h: 820,  x: 3700, y: 6000, rot: 90,  col: '#5a7186' },
   { id: 2,  kind: 'table',    name: '애쉬 원목 거실 테이블',     w: 1600, d: 800,  h: 420,  x: 5500, y: 6850, rot: 90 },
   { id: 3,  kind: 'tv',       name: '크림 5도어 TV 거실장',      w: 2400, d: 450,  h: 520,  x: 7300, y: 6350, rot: 270 },
   { id: 4,  kind: 'purifier', name: '공기청정기',               w: 380,  d: 380,  h: 1050, x: 7330, y: 5760, rot: 0 },
@@ -1159,7 +1159,7 @@ function bedPost(g, x, z, h) {
 const BUILD = {
   /* 그레이블루 가죽 L자 카우치 (사진 2378) */
   couch(g, W, D, H, it) {
-    const col = it.col || '#647a8d';
+    const col = it.col || '#5a7186';
     const L1 = leatherMat(col);
     const L2 = leatherMat(shade(col, 5));
     const legH = 0.07, mainD = 0.98, armW = 0.19, backT = 0.20;
@@ -1912,13 +1912,19 @@ function addFixedProps() {
     world.add(g);
   })();
 
-  // 6) 남측 창 화이트 롤블라인드 (거실·아이방)
-  (function blinds() {
-    const blind = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.92 });
-    for (const [x, w] of [[4.6, 2.9], [8.6, 1.4], [11.4, 1.3]]) {
-      box(world, w, 0.62, 0.028, blind, x + OX, 2.03, 9.695 + OZ, { r: 0.004, cast: false });
-      box(world, w, 0.05, 0.05, colorMat('#e9e6df', { roughness: 0.6 }), x + OX, 2.36, 9.68 + OZ, { r: 0.006, cast: false });
-    }
+  // 7) 창밖 배경 — 회청색 하늘 (유리가 하얗게 뜨지 않도록)
+  (function backdrop() {
+    const skyTex2 = canvasTexture(64, 256, (ctx, W, H) => {
+      const g2 = ctx.createLinearGradient(0, 0, 0, H);
+      g2.addColorStop(0, '#bcc7cf');
+      g2.addColorStop(0.55, '#dbe0e1');
+      g2.addColorStop(1, '#e5e1d9');
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    });
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(80, 18), new THREE.MeshBasicMaterial({ map: skyTex2 }));
+    sky.position.set(0, 7, 16);
+    sky.rotation.y = Math.PI;
+    world.add(sky);
   })();
 }
 
