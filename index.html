@@ -453,7 +453,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.90;
+renderer.toneMappingExposure = 1.02;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -478,10 +478,10 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
 /* 환경광 ------------------------------------------------- */
-const hemi = new THREE.HemisphereLight(0xffffff, 0xb9a992, 0.45);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xc4b6a4, 0.72);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xffedd0, 3.60);
+const sun = new THREE.DirectionalLight(0xfff0d8, 3.35);
 sun.position.set(4.5, 8.5, 16.0);
 sun.target.position.set(0, 0, -1.5);
 sun.castShadow = true;
@@ -495,11 +495,11 @@ sun.shadow.radius = 1.9;
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
 
-const fill = new THREE.DirectionalLight(0xdfe9ff, 0.34);
+const fill = new THREE.DirectionalLight(0xdfe9ff, 0.55);
 fill.position.set(-11, 7, -9);
 scene.add(fill);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.05));
+scene.add(new THREE.AmbientLight(0xffffff, 0.16));
 
 // 따뜻한 실내등 (그림자 없이 분위기만)
 [[3.2, 2.28, 1.4, 0xffd9b0, 0.8], [3.0, 2.28, 5.6, 0xffe2c4, 0.7], [-3.4, 2.28, 4.6, 0xffdcb8, 0.6],
@@ -602,7 +602,7 @@ const blobTex = canvasTexture(128, 128, (ctx, W, H) => {
 });
 
 const MAT = {
-  wall:      new THREE.MeshStandardMaterial({ color: 0xefe9df, roughness: 0.95 }),
+  wall:      new THREE.MeshStandardMaterial({ color: 0xfffdf8, roughness: 0.95 }),
   wallTrim:  new THREE.MeshStandardMaterial({ color: 0xf0ebe1, roughness: 0.85 }),
   slab:      new THREE.MeshStandardMaterial({ color: 0xded8ce, roughness: 0.9 }),
   floorWood: new THREE.MeshPhysicalMaterial({ map: woodTex, roughness: 0.42, metalness: 0.0, clearcoat: 0.30, clearcoatRoughness: 0.6, envMapIntensity: 0.28 }),
