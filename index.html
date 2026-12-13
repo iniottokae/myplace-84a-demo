@@ -1884,14 +1884,14 @@ function addFixedProps() {
     g.position.set(5.55 + OX, WALL_H, 3.40 + OZ);
     world.add(g);
     const emit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8ef, emissiveIntensity: 1.6, roughness: 0.4 });
-    box(g, 0.17, 0.045, 0.17, colorMat('#f0eee9', { roughness: 0.45 }), 0, -0.025, 0, { r: 0.006 });
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.0035, 0.0035, 0.42, MAT.steel, sx * 0.20, -0.23, sz * 0.15, 6);
-    const w = 0.94, d = 0.62, py = -0.45;
-    box(g, w, 0.052, 0.034, emit, 0, py, -d / 2, { r: 0.004 });
-    box(g, w, 0.052, 0.034, emit, 0, py, d / 2, { r: 0.004 });
-    box(g, 0.034, 0.052, d, emit, -w / 2, py, 0, { r: 0.004 });
-    box(g, 0.034, 0.052, d, emit, w / 2, py, 0, { r: 0.004 });
-    const lp = new THREE.PointLight(0xfff2e2, 0.45, 4.2, 2);
+    box(g, 0.15, 0.04, 0.15, colorMat('#f0eee9', { roughness: 0.45 }), 0, -0.022, 0, { r: 0.005 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.0035, 0.0035, 0.34, MAT.steel, sx * 0.16, -0.19, sz * 0.11, 6);
+    const w = 0.74, d = 0.46, py = -0.37;
+    box(g, w, 0.042, 0.030, emit, 0, py, -d / 2, { r: 0.004 });
+    box(g, w, 0.042, 0.030, emit, 0, py, d / 2, { r: 0.004 });
+    box(g, 0.030, 0.042, d, emit, -w / 2, py, 0, { r: 0.004 });
+    box(g, 0.030, 0.042, d, emit, w / 2, py, 0, { r: 0.004 });
+    const lp = new THREE.PointLight(0xfff2e2, 0.35, 3.6, 2);
     lp.position.set(0, py - 0.08, 0); g.add(lp);
   })();
 
