@@ -1619,7 +1619,7 @@ function topPose() {
   const dv = (PLAN_H / 2) / Math.tan(v / 2);
   const dh = (PLAN_W / 2) / Math.tan(h / 2);
   const y = Math.max(dv, dh) * 1.20;
-  return { pos: new THREE.Vector3(0, y, 0.02), tgt: new THREE.Vector3(0, 0, 0.02) };
+  return { pos: new THREE.Vector3(0, y, 0.42), tgt: new THREE.Vector3(0, 0, 0) };
 }
 
 function setView(v) {
@@ -1649,7 +1649,7 @@ function setView(v) {
     camera.fov = 46; camera.updateProjectionMatrix();
     const cfg = v === 'top' ? Object.assign(topPose(), { polar: 0.06, minD: 4 })
                             : Object.assign(overviewPose(), { polar: 1.46, minD: 2.2 });
-    controls.minPolarAngle = v === 'top' ? 0.0 : 0.05;
+    controls.minPolarAngle = v === 'top' ? 0.02 : 0.05;
     controls.maxPolarAngle = cfg.polar;
     controls.minDistance = cfg.minD;
     tween = {
