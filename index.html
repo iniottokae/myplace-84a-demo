@@ -2359,21 +2359,24 @@ function findWallSnap(it, px, pz, R) {
   for (const f of WALL_FACES) {
     const dims = dimsForRot(it, f.rot);
     const r = rectCentered(px, pz, dims);
+    // 가구 중심이 아직 방 안쪽에 있을 때만 그 벽이 잡는다 (벽을 넘어가면 반대편 벽이 잡음)
+    const roomSide = f.axis === 'x' ? (f.dir > 0 ? px > f.p : px < f.p) : (f.dir > 0 ? pz > f.p : pz < f.p);
+    if (!roomSide) continue;
     let gap, cpx = px, cpz = pz;
     if (f.axis === 'x') {
       const ov = Math.min(r.z1, f.a1) - Math.max(r.z0, f.a0);
       if (ov < SNAP.wallMinOverlap) continue;
       gap = f.dir > 0 ? r.x0 - f.p : f.p - r.x1;
-      if (gap > R || gap < -0.08) continue;
+      if (gap > R) continue;
       cpx = f.dir > 0 ? f.p + dims.w / 2 : f.p - dims.w / 2;
     } else {
       const ov = Math.min(r.x1, f.a1) - Math.max(r.x0, f.a0);
       if (ov < SNAP.wallMinOverlap) continue;
       gap = f.dir > 0 ? r.z0 - f.p : f.p - r.z1;
-      if (gap > R || gap < -0.08) continue;
+      if (gap > R) continue;
       cpz = f.dir > 0 ? f.p + dims.d / 2 : f.p - dims.d / 2;
     }
-    // 이미 그 방향으로 서 있으면 회전을 더 선호
+    // 이미 그 방향으로 서 있으면 회전을 더 선호 (겹친 만큼은 더 당겨야 하므로 비용에 반영)
     const cost = Math.abs(gap) + (f.rot === it.rot ? 0 : 0.08);
     if (!best || cost < best.cost) best = { cost, px: cpx, pz: cpz, rot: f.rot, face: f };
   }
