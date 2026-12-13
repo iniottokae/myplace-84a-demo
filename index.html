@@ -474,6 +474,7 @@ sun.shadow.camera.near = 2;   sun.shadow.camera.far = 46;
 sun.shadow.bias = -0.00035;
 sun.shadow.normalBias = 0.022;
 sun.shadow.radius = 1.9;
+sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
 
 const fill = new THREE.DirectionalLight(0xdfe9ff, 0.34);
@@ -583,7 +584,7 @@ const blobTex = canvasTexture(128, 128, (ctx, W, H) => {
 });
 
 const MAT = {
-  wall:      new THREE.MeshStandardMaterial({ color: 0xf4f0e9, roughness: 0.95 }),
+  wall:      new THREE.MeshStandardMaterial({ color: 0xefe9df, roughness: 0.95 }),
   wallTrim:  new THREE.MeshStandardMaterial({ color: 0xf0ebe1, roughness: 0.85 }),
   slab:      new THREE.MeshStandardMaterial({ color: 0xded8ce, roughness: 0.9 }),
   floorWood: new THREE.MeshPhysicalMaterial({ map: woodTex, roughness: 0.42, metalness: 0.0, clearcoat: 0.30, clearcoatRoughness: 0.6, envMapIntensity: 0.28 }),
@@ -611,6 +612,15 @@ const MAT = {
   leaf:      new THREE.MeshStandardMaterial({ color: 0x50694b, roughness: 0.8 }),
   pot:       new THREE.MeshStandardMaterial({ color: 0xcfc3b2, roughness: 0.75 })
 };
+
+// 반사 환경(PMREM)이 모든 면을 균일하게 밝히지 않도록 재질별 세기 정리
+Object.values(MAT).forEach(m => { if (m && 'envMapIntensity' in m) m.envMapIntensity = 0.30; });
+MAT.chrome.envMapIntensity = 1.35;
+MAT.mirror.envMapIntensity = 1.5;
+MAT.steel.envMapIntensity = 1.05;
+MAT.brass.envMapIntensity = 1.2;
+MAT.glass.envMapIntensity = 1.35;
+MAT.screen.envMapIntensity = 1.0;
 
 const _matCache = new Map();
 function colorMat(hex, opts) {
@@ -1088,7 +1098,7 @@ const world = new THREE.Group();
 scene.add(world);
 
 // 대지
-const groundMat = new THREE.MeshStandardMaterial({ color: 0xe9e4db, roughness: 0.98 });
+const groundMat = new THREE.MeshStandardMaterial({ color: 0xe2dcd1, roughness: 0.98 });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), groundMat);
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.14;
