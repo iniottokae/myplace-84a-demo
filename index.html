@@ -1630,11 +1630,17 @@ function fitDistance(dir, target, margin) {
   }
   return d;
 }
+// 화면이 세로(폰)면 긴 축을 세로로 두는 쪽이 훨씬 크게 보인다 — 후보 방향 중 가장 가까운 것을 고른다
 function overviewPose() {
-  const dir = new THREE.Vector3(0.48, 1.02, 0.86).normalize();
   const tgt = new THREE.Vector3(0, 0.15, 0);
-  const d = fitDistance(dir, tgt, 1.05);
-  return { pos: tgt.clone().addScaledVector(dir, d), tgt };
+  let best = null;
+  for (const az of [38, 62, 90, 118, 142, 20]) {
+    const a = az * D2R;
+    const dir = new THREE.Vector3(Math.sin(a), 1.02, Math.cos(a)).normalize();
+    const d = fitDistance(dir, tgt, 1.05);
+    if (!best || d < best.d - 0.05) best = { dir, d };
+  }
+  return { pos: tgt.clone().addScaledVector(best.dir, best.d), tgt };
 }
 function topPose() {
   const dir = new THREE.Vector3(0, 1, 0.028).normalize();
@@ -2059,7 +2065,7 @@ function boot() {
     it.id = it.id || nextId++;
     addItemToScene(it);
   }
-  window.__mp = { scene, renderer, sun, camera, controls, items, state };
+  window.__mp = { scene, renderer, sun, camera, controls, items, state, overviewPose, fitDistance };
   updateStats();
   resize();
   // 화면 비율에 맞춘 전체 3D 뷰로 천천히 들어오기
