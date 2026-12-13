@@ -726,7 +726,7 @@ function quiltTex(base, stitch) {
     ctx.restore();
   });
 }
-const quiltBlueTex = quiltTex('#8fb3c4', 'rgba(120,152,168,0.35)');
+const quiltBlueTex = quiltTex('#87abbe', 'rgba(118,150,166,0.22)');
 const quiltMintTex = quiltTex('#d7e8dd', 'rgba(150,186,168,0.30)');
 const quiltYellowTex = quiltTex('#eee3ae', 'rgba(206,190,132,0.30)');
 
@@ -1024,7 +1024,7 @@ const DOORS = [
 ];
 
 const CATALOG = [
-  { kind: 'couch',    icon: '🛋️', name: '가죽 L자 소파',    w: 3150, d: 1550, h: 820,  col: '#5a7186' },
+  { kind: 'couch',    icon: '🛋️', name: '가죽 L자 소파',    w: 3150, d: 1550, h: 820,  col: '#566c81' },
   { kind: 'table',    icon: '🪵', name: '애쉬 거실 테이블',  w: 1600, d: 800,  h: 420 },
   { kind: 'tv',       icon: '📺', name: '크림 TV 거실장',    w: 2400, d: 450,  h: 520 },
   { kind: 'purifier', icon: '🌀', name: '공기청정기',       w: 380,  d: 380,  h: 1050 },
@@ -1049,13 +1049,13 @@ const CATALOG = [
 /* 실제 집 사진 24장 기준 배치 — 거실 · 주방/식당 · 안방 · 건우방 · 윤아방 */
 const DEFAULT_ITEMS = [
   // 거실 (사진 2377·2378)
-  { id: 1,  kind: 'couch',    name: '그레이블루 가죽 L자 카우치', w: 3150, d: 1550, h: 820,  x: 3700, y: 6000, rot: 90,  col: '#5a7186' },
+  { id: 1,  kind: 'couch',    name: '그레이블루 가죽 L자 카우치', w: 3150, d: 1550, h: 820,  x: 3700, y: 6000, rot: 90,  col: '#566c81' },
   { id: 2,  kind: 'table',    name: '애쉬 원목 거실 테이블',     w: 1600, d: 800,  h: 420,  x: 5500, y: 6850, rot: 90 },
   { id: 3,  kind: 'tv',       name: '크림 5도어 TV 거실장',      w: 2400, d: 450,  h: 520,  x: 7300, y: 6350, rot: 270 },
   { id: 4,  kind: 'purifier', name: '공기청정기',               w: 380,  d: 380,  h: 1050, x: 7330, y: 5760, rot: 0 },
   { id: 5,  kind: 'lamp',     name: '돔 플로어 스탠드',         w: 480,  d: 480,  h: 1680, x: 7100, y: 9200, rot: 0 },
   // 주방 · 식당 (사진 2376·2379)
-  { id: 6,  kind: 'dining',   name: '화이트 세라믹 6인 식탁',   w: 1900, d: 950,  h: 750,  x: 4550, y: 3050, rot: 0 },
+  { id: 6,  kind: 'dining',   name: '화이트 세라믹 6인 식탁',   w: 1850, d: 900,  h: 750,  x: 4560, y: 3260, rot: 0 },
   { id: 7,  kind: 'fridge',   name: '비스포크 4도어 냉장고',    w: 1820, d: 720,  h: 1850, x: 8000, y: 200,  rot: 0 },
   { id: 8,  kind: 'washer',   name: '세탁·건조기',             w: 700,  d: 800,  h: 1900, x: 1950, y: 250,  rot: 0 },
   // 안방 · 드레스룸 (사진 2380·2381·2384·2387)
@@ -1162,7 +1162,7 @@ function bedPost(g, x, z, h) {
 const BUILD = {
   /* 그레이블루 가죽 L자 카우치 (사진 2378) */
   couch(g, W, D, H, it) {
-    const col = it.col || '#5a7186';
+    const col = it.col || '#566c81';
     const L1 = leatherMat(col);
     const L2 = leatherMat(shade(col, 5));
     const legH = 0.07, mainD = 0.98, armW = 0.19, backT = 0.20;
@@ -1183,10 +1183,10 @@ const BUILD = {
     }
     box(g, chaiseW - 0.08, 0.16, D - mainD - 0.06, L2, -W / 2 + chaiseW / 2, 0.37, zB + mainD + (D - mainD) / 2, { r: 0.05 });
     // 등판 + 헤드레스트 쿠션 3
-    box(g, W - armW * 2, H - 0.10, backT, L1, 0, 0.30 + (H - 0.10) / 2, zB + backT / 2, { r: 0.03 });
+    box(g, W - armW * 2, H - 0.22, backT, L1, 0, 0.36, zB + backT / 2, { r: 0.03 });
     for (let i = 0; i < 3; i++) {
-      const c = box(g, cw - 0.06, 0.42, 0.20, L2, -W / 2 + armW + cw * (i + 0.5), 0.60, zB + backT + 0.08, { r: 0.055 });
-      c.rotation.x = -0.05;
+      const c = box(g, cw - 0.055, 0.46, 0.22, L2, -W / 2 + armW + cw * (i + 0.5), 0.635, zB + backT + 0.09, { r: 0.06 });
+      c.rotation.x = -0.08;
     }
     // 낮고 넓은 팔걸이
     box(g, armW, 0.52, mainD, L1, W / 2 - armW / 2, legH + 0.26, zB + mainD / 2, { r: 0.03 });
@@ -1769,15 +1769,15 @@ function upperRun(x, z, w, d, y0, h) {
     ring.position.set(6.5 + OX + ox, 0.893, 0.48 + OZ + oz);
     world.add(ring);
   }
-  // 아일랜드
+  // 아일랜드 (식탁 의자와 부딪히지 않게 폭·깊이 축소)
   const g = new THREE.Group();
-  g.position.set(4.35 + 1.85 / 2 + OX, 0, 1.75 + 0.72 / 2 + OZ);
-  box(g, 1.85, 0.80, 0.70, MAT.melamine, 0, 0.44, 0, { r: 0.012 });
-  box(g, 1.93, 0.05, 0.86, MAT.counter, 0, 0.86, 0.04, { r: 0.012 });
+  g.position.set(4.35 + 1.35 / 2 + OX, 0, 1.58 + 0.62 / 2 + OZ);
+  box(g, 1.35, 0.80, 0.60, MAT.melamine, 0, 0.44, 0, { r: 0.012 });
+  box(g, 1.41, 0.05, 0.74, MAT.counter, 0, 0.86, 0.03, { r: 0.012 });
   for (const s of [-1, 1]) {
-    box(g, 0.02, 0.75, 0.68, colorMat('#d9d6cf', { roughness: 0.38 }), s * 0.92, 0.44, 0, { r: 0.005 });
+    box(g, 0.02, 0.75, 0.58, colorMat('#d9d6cf', { roughness: 0.38 }), s * 0.67, 0.44, 0, { r: 0.005 });
   }
-  box(g, 1.80, 0.10, 0.64, colorMat('#c9c4b9', { roughness: 0.8 }), 0, 0.05, -0.01, { r: 0.006 });
+  box(g, 1.30, 0.10, 0.54, colorMat('#c9c4b9', { roughness: 0.8 }), 0, 0.05, -0.01, { r: 0.006 });
   world.add(g);
 })();
 
@@ -1881,7 +1881,7 @@ function addFixedProps() {
   // 4) 식탁 위 사각 링 LED 펜던트 (사진 2376)
   (function pendant() {
     const g = new THREE.Group();
-    g.position.set(5.55 + OX, WALL_H, 3.40 + OZ);
+    g.position.set(5.50 + OX, WALL_H, 3.60 + OZ);
     world.add(g);
     const emit = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8ef, emissiveIntensity: 1.6, roughness: 0.4 });
     box(g, 0.15, 0.04, 0.15, colorMat('#f0eee9', { roughness: 0.45 }), 0, -0.022, 0, { r: 0.005 });
