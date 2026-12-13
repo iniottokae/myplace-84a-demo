@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>iframe 진단</title>
+<style>html,body{margin:0;background:#222;color:#eee;font:14px system-ui;padding:16px}iframe{width:390px;height:300px;border:1px solid #555;background:#fff}</style>
+</head>
+<body>
+<h1 style="font-size:16px">iframe 진단</h1>
+<iframe id="f" src="iframe-test.html"></iframe>
+<pre id="out">(waiting)</pre>
+<script>
+  setInterval(function () {
+    var f = document.getElementById('f');
+    try {
+      var d = f.contentDocument;
+      document.getElementById('out').textContent =
+        'readyState=' + d.readyState + '\n' +
+        'a=' + d.getElementById('a').textContent + '\n' +
+        'b=' + d.getElementById('b').textContent;
+    } catch (e) {
+      document.getElementById('out').textContent = 'ERR ' + e.message;
+    }
+  }, 1000);
+</script>
+</body>
+</html>
